@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { HeroVisual } from "./HeroVisual";
+import { HeroMotion } from "./HeroMotion";
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -39,10 +40,12 @@ export function Hero() {
   const lines = ["Advancing", "the future of", "surface technology"];
   return (
     <section ref={root} aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-navy-900 text-white md:min-h-[100svh]">
+      {/* gold horizon motion, behind the 3D logo */}
+      <HeroMotion className="absolute inset-0 -z-20 h-full w-full" />
       {/* scrim keeps the headline legible where the 3D logo passes behind it */}
       <div aria-hidden className="absolute inset-y-0 left-0 -z-[5] hidden w-[62%] bg-gradient-to-r from-navy-900/90 via-navy-900/50 to-transparent md:block xl:w-[50%]" />
 
-      <div className="container-x flex flex-col pb-16 pt-28 md:min-h-[100svh] md:justify-center md:pb-24 md:pt-32">
+      <div className="container-x flex flex-col pb-44 pt-28 md:min-h-[100svh] md:justify-center md:pb-24 md:pt-32">
         {/* 3D logo: a block above the text on phones, a full-bleed layer behind it from tablet up */}
         <div data-visual className="relative -mx-5 h-[30svh] min-h-[200px] sm:-mx-8 md:absolute md:inset-0 md:-z-10 md:mx-0 md:h-auto">
           <HeroVisual progress={progress} />
