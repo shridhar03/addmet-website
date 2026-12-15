@@ -155,8 +155,14 @@ function Steps({ active }: { active: number }) {
                 <span className="font-mono text-[11px] text-gold-400">{s.k}</span>
                 <span className="text-[17px] font-semibold md:text-xl">{s.t}</span>
               </p>
-              <div className={`grid transition-all duration-500 ${on ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-                <p className="overflow-hidden pb-2 text-[14px] leading-relaxed text-white/70 md:text-[15px]">{s.d}</p>
+              {/* Collapsed rows are 0fr: the padding lives inside the clipped box so nothing peeks out */}
+              <div
+                aria-hidden={!on}
+                className={`grid transition-[grid-template-rows,opacity,visibility] duration-500 ease-out ${on ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0"}`}
+              >
+                <div className="min-h-0 overflow-hidden">
+                  <p className="pb-2 pt-1 text-[14px] leading-relaxed text-white/70 md:text-[15px]">{s.d}</p>
+                </div>
               </div>
             </li>
           );
