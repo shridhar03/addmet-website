@@ -89,26 +89,6 @@ function Logo3D({ progress, lowPower }: { progress: MutableRefObject<number>; lo
   );
 }
 
-function Particles({ count }: { count: number }) {
-  const ref = useRef<THREE.Points>(null);
-  const positions = useMemo(() => {
-    const p = new Float32Array(count * 3);
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < count; i++) {
-      const r = 2.4 + rnd() * 3.5, a = rnd() * Math.PI * 2, u = (rnd() - 0.5) * 3.2;
-      p.set([Math.cos(a) * r, u, Math.sin(a) * r - 1.5], i * 3);
-    }
-    return p;
-  }, [count]);
-  useFrame((_, dt) => { if (ref.current) ref.current.rotation.y += dt * 0.03; });
-  return (
-    <points ref={ref}>
-      <bufferGeometry><bufferAttribute attach="attributes-position" args={[positions, 3]} /></bufferGeometry>
-      <pointsMaterial size={0.022} color="#8fc2f2" transparent opacity={0.6} sizeAttenuation depthWrite={false} />
-    </points>
-  );
-}
 
 export default function LogoScene({ lowPower, active, progress }: { lowPower: boolean; active: boolean; progress: MutableRefObject<number> }) {
   return (
@@ -123,7 +103,6 @@ export default function LogoScene({ lowPower, active, progress }: { lowPower: bo
       <directionalLight position={[3, 4, 5]} intensity={1.6} />
       <pointLight position={[-3, -2, 3]} intensity={8} color="#258be8" distance={12} />
       <Logo3D progress={progress} lowPower={lowPower} />
-      <Particles count={lowPower ? 180 : 420} />
       <Environment resolution={lowPower ? 64 : 256}>
         <Lightformer intensity={2.4} position={[0, 4, -6]} scale={[12, 2, 1]} color="#ffffff" />
         <Lightformer intensity={1.4} position={[-6, 0, -2]} rotation-y={Math.PI / 2} scale={[8, 3, 1]} color="#258be8" />

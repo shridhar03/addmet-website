@@ -39,8 +39,6 @@ export function Hero() {
   const lines = ["Advancing", "the future of", "surface technology"];
   return (
     <section ref={root} aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-navy-900 text-white md:min-h-[100svh]">
-      <div aria-hidden className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_80%_60%_at_70%_40%,#14325a_0%,#071426_60%,#040c18_100%)]" />
-      <div aria-hidden className="hairline-grid absolute inset-0 -z-20 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
       {/* scrim keeps the headline legible where the 3D logo passes behind it */}
       <div aria-hidden className="absolute inset-y-0 left-0 -z-[5] hidden w-[62%] bg-gradient-to-r from-navy-900/90 via-navy-900/50 to-transparent md:block xl:w-[50%]" />
 

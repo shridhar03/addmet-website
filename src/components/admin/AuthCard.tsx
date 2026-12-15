@@ -4,7 +4,6 @@ import { Logo } from "@/components/brand/Logo";
 export function AuthCard({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="grid min-h-screen place-items-center bg-navy-900 px-5 py-12">
-      <div aria-hidden className="hairline-grid fixed inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
       <div className="relative w-full max-w-md">
         <div className="mb-8 flex justify-center"><Logo href={null} className="h-20 w-auto" priority /></div>
         <div className="bg-white p-8 shadow-2xl">

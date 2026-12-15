@@ -35,8 +35,6 @@ export function SectionHeading({ eyebrow, title, intro, dark = false, align = "l
 export function PageHeader({ eyebrow, title, intro, children, fx = "rise" }: { eyebrow: string; title: string; intro?: string; children?: ReactNode; fx?: TextFx }) {
   return (
     <header className="relative overflow-hidden bg-navy-900 pb-16 pt-36 text-white sm:pb-20 sm:pt-44">
-      <div aria-hidden className="hairline-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-      <div aria-hidden className="absolute -right-40 -top-40 size-[520px] rounded-full bg-steel-600/20 blur-[120px]" />
       <LogoBadge3D className="absolute right-[6%] top-1/2 hidden w-[min(30vw,380px)] -translate-y-1/3 xl:block" />
       <div className="container-x relative">
         <AnimatedText as="p" fx="type" text={eyebrow} className="eyebrow text-gold-400" />

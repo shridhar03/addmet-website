@@ -70,7 +70,6 @@ export default async function HomePage() {
 
       {/* 3 — Surface technology solutions */}
       <section className="relative overflow-hidden bg-navy-900 py-24 text-white sm:py-32">
-        <div aria-hidden className="hairline-grid absolute inset-0 opacity-60" />
         <div className="container-x relative">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <SectionHeading dark fx="flip" eyebrowFx="type" eyebrow="Surface technology solutions" title="Six verified treatments. One precise standard." />
@@ -153,7 +152,6 @@ export default async function HomePage() {
 
       {/* 7 — Technology: verified process figures */}
       <section className="relative overflow-hidden bg-navy-950 py-24 text-white sm:py-32">
-        <div aria-hidden className="absolute -left-40 top-0 size-[500px] rounded-full bg-steel-600/20 blur-[140px]" />
         <div className="container-x relative">
           <SectionHeading dark fx="type" eyebrowFx="scramble" eyebrow="Technology & infrastructure" title="Process figures from our treatment specifications." />
           <dl className="mt-14 grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-4">

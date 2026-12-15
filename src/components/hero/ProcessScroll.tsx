@@ -120,7 +120,6 @@ export function ProcessScroll() {
   return (
     <section ref={section} aria-labelledby="process-title" className="relative h-[420vh] bg-navy-950 text-white">
       <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden">
-        <div aria-hidden className="absolute -right-40 top-1/4 size-[520px] rounded-full bg-steel-600/20 blur-[140px]" />
         <div className="container-x relative grid w-full items-center gap-6 pt-16 md:grid-cols-[1.05fr_1fr] md:gap-12 md:pt-0 lg:gap-20">
           <div className="order-2 md:order-1">
             <Steps active={step} />

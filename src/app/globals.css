@@ -53,12 +53,6 @@
     @apply inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em];
   }
   .eyebrow::before { content: ""; @apply block h-px w-6 bg-current opacity-70; }
-  .hairline-grid {
-    background-image:
-      linear-gradient(to right, rgb(143 194 242 / 0.07) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(143 194 242 / 0.07) 1px, transparent 1px);
-    background-size: 64px 64px;
-  }
   .metal-text {
     background: linear-gradient(180deg, #ffe08a 0%, var(--color-gold-400) 45%, var(--color-gold-500) 100%);
     -webkit-background-clip: text;

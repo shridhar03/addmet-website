@@ -27,7 +27,6 @@ export function Footer({ products, contact }: { products: { slug: string; name: 
     <footer className="relative overflow-hidden bg-navy-950 text-white">
       {/* call to action band */}
       <div className="relative border-b border-white/10">
-        <div aria-hidden className="absolute -left-32 -top-32 size-[420px] rounded-full bg-steel-600/25 blur-[120px]" />
         <div className="container-x relative flex flex-col gap-8 py-14 md:flex-row md:items-center md:justify-between md:py-16">
           <div className="max-w-2xl">
             <p className="eyebrow text-gold-400">Start a project</p>
@@ -43,7 +42,6 @@ export function Footer({ products, contact }: { products: { slug: string; name: 
         </div>
       </div>
 
-      <div aria-hidden className="hairline-grid absolute inset-x-0 bottom-0 top-1/3 opacity-40 [mask-image:linear-gradient(to_top,black,transparent)]" />
       <div className="container-x relative grid gap-12 py-14 lg:grid-cols-12 lg:gap-10 lg:py-16">
         <div className="lg:col-span-4">
           <Logo className="h-12 w-auto" />
