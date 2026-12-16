@@ -4,6 +4,7 @@
  * invented to fill the gap. Images are those embedded in each sheet; confirm
  * usage rights for any that are not ADD MET's own photographs.
  */
+import { withBase } from "@/lib/basePath";
 
 export type SpecRow = { label: string; value: string };
 
@@ -65,8 +66,8 @@ export const treatments: Treatment[] = [
       "electronics", "aerospace-and-defence", "textile", "specialised-machinery",
     ],
     images: [
-      { src: "/images/mould-cavity-coated.webp", alt: "Chemical nickel coated mould cavity" },
-      { src: "/images/precision-pins-plated.webp", alt: "Plated precision pins" },
+      { src: withBase("/images/mould-cavity-coated.webp"), alt: "Chemical nickel coated mould cavity" },
+      { src: withBase("/images/precision-pins-plated.webp"), alt: "Plated precision pins" },
     ],
     sortOrder: 1,
   },
@@ -103,8 +104,8 @@ export const treatments: Treatment[] = [
     ],
     industries: [],
     images: [
-      { src: "/images/enlube-gear-housing.webp", alt: "Gear assembly in a housing" },
-      { src: "/images/enlube-linear-slide.webp", alt: "Linear slide component" },
+      { src: withBase("/images/enlube-gear-housing.webp"), alt: "Gear assembly in a housing" },
+      { src: withBase("/images/enlube-linear-slide.webp"), alt: "Linear slide component" },
     ],
     sortOrder: 3,
   },
@@ -139,9 +140,9 @@ export const treatments: Treatment[] = [
     ],
     industries: ["textile", "injection-moulding"],
     images: [
-      { src: "/images/en-carbide-cylinder-bore.webp", alt: "Coated cylinder bore" },
-      { src: "/images/en-carbide-seal-rings.webp", alt: "Coated rings" },
-      { src: "/images/en-carbide-housings.webp", alt: "Coated housings" },
+      { src: withBase("/images/en-carbide-cylinder-bore.webp"), alt: "Coated cylinder bore" },
+      { src: withBase("/images/en-carbide-seal-rings.webp"), alt: "Coated rings" },
+      { src: withBase("/images/en-carbide-housings.webp"), alt: "Coated housings" },
     ],
     sortOrder: 4,
   },
@@ -169,7 +170,7 @@ export const treatments: Treatment[] = [
       { label: "Re-application", value: "Can be re-applied many times" },
     ],
     industries: ["injection-moulding"],
-    images: [{ src: "/images/en-sio2-mould-cavity.webp", alt: "Coated mould cavity" }],
+    images: [{ src: withBase("/images/en-sio2-mould-cavity.webp"), alt: "Coated mould cavity" }],
     sortOrder: 5,
   },
   {
@@ -195,7 +196,7 @@ export const treatments: Treatment[] = [
       { label: "Chemistry", value: "Nitric acid or citric acid" },
     ],
     industries: [],
-    images: [{ src: "/images/passivated-components.webp", alt: "Stainless steel components" }],
+    images: [{ src: withBase("/images/passivated-components.webp"), alt: "Stainless steel components" }],
     sortOrder: 6,
   },
   {
@@ -220,8 +221,8 @@ export const treatments: Treatment[] = [
     specs: [{ label: "Dimensional change", value: "None" }],
     industries: [],
     images: [
-      { src: "/images/mechanical-mould-a.webp", alt: "Mould after mechanical treatment" },
-      { src: "/images/mechanical-mould-b.webp", alt: "Mould after mechanical treatment" },
+      { src: withBase("/images/mechanical-mould-a.webp"), alt: "Mould after mechanical treatment" },
+      { src: withBase("/images/mechanical-mould-b.webp"), alt: "Mould after mechanical treatment" },
     ],
     sortOrder: 7,
   },

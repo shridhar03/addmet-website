@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Builds the static GitHub Pages version of the site into ./out.
+# Server-only parts (API routes, admin panel, sign-in, cart/checkout/orders,
+# middleware) can't run on GitHub Pages, so they are left out of this build only.
+# Run it in CI or in a throwaway copy: it deletes those files from the working tree.
+set -euo pipefail
+rm -rf src/app/api src/app/admin src/app/auth src/middleware.ts \
+  "src/app/(site)/account" "src/app/(site)/cart" "src/app/(site)/checkout" "src/app/(site)/order-confirmation"
+GITHUB_PAGES=true npx next build
+touch out/.nojekyll

@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/basePath";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -57,7 +58,7 @@ export default async function HomePage() {
           <div className="relative">
             <Parallax amount={50}>
               <ImageReveal className="aspect-[4/5] bg-navy-900">
-                <Image src="/images/mould-cavity-coated.webp" alt="Coated mould cavity processed by ADD MET" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" />
+                <Image src={withBase("/images/mould-cavity-coated.webp")} alt="Coated mould cavity processed by ADD MET" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" />
               </ImageReveal>
             </Parallax>
             <div className="absolute -bottom-6 -left-6 hidden border border-white/10 bg-navy-900 p-6 text-white shadow-2xl sm:block">

@@ -10,6 +10,7 @@
  * source of `supabase/seed.sql`. Once the database is live, the admin
  * dashboard is the place to edit content.
  */
+import { withBase } from "@/lib/basePath";
 
 export const company = {
   name: "ADD MET Surface Technology",
@@ -88,8 +89,8 @@ export const industries = [
 
 /** Company photographs supplied by ADD MET (WhatsApp images). */
 export const gallery = [
-  { src: "/images/mould-cavity-coated.webp", alt: "Coated mould cavity with a curved channel", w: 720, h: 889 },
-  { src: "/images/mould-blocks-coated.webp", alt: "Four coated mould blocks", w: 720, h: 540 },
-  { src: "/images/flange-ring-coated.webp", alt: "Coated circular flange ring", w: 720, h: 720 },
-  { src: "/images/precision-pins-plated.webp", alt: "Batch of plated precision pins", w: 720, h: 540 },
+  { src: withBase("/images/mould-cavity-coated.webp"), alt: "Coated mould cavity with a curved channel", w: 720, h: 889 },
+  { src: withBase("/images/mould-blocks-coated.webp"), alt: "Four coated mould blocks", w: 720, h: 540 },
+  { src: withBase("/images/flange-ring-coated.webp"), alt: "Coated circular flange ring", w: 720, h: 720 },
+  { src: withBase("/images/precision-pins-plated.webp"), alt: "Batch of plated precision pins", w: 720, h: 540 },
 ] as const;

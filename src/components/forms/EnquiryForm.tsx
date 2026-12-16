@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Loader2, Mail, MessageCircle, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { company } from "@/content/company";
+import Link from "next/link";
+import { isStaticExport } from "@/lib/basePath";
 
 type Errors = Partial<Record<string, string>>;
 
@@ -55,7 +57,8 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
     fd.set("sourcePage", window.location.pathname);
     setState("sending");
     try {
-      const res = await fetch("/api/enquiries", { method: "POST", body: fd });
+      // The static GitHub Pages build has no server, so it goes straight to the email / WhatsApp hand-off.
+      const res = isStaticExport ? new Response(null, { status: 503 }) : await fetch("/api/enquiries", { method: "POST", body: fd });
       const json = await res.json().catch(() => ({}));
       if (res.status === 503) {
         // Online enquiries aren't connected yet: hand the same details to email or WhatsApp instead.
@@ -168,7 +171,7 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
       </div>
       {state === "error" && <p role="alert" className="border-l-2 border-red-700 bg-red-50 px-4 py-3 text-[14px] text-red-800">{message}</p>}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-[13px] text-ink/55">By submitting you agree to our <a href="/privacy-policy" className="underline">privacy policy</a>.</p>
+        <p className="text-[13px] text-ink/55">By submitting you agree to our <Link href="/privacy-policy" className="underline">privacy policy</Link>.</p>
         <Button type="submit" disabled={state === "sending"}>
           {state === "sending" ? <><Loader2 className="size-4 animate-spin" /> Sending…</> : type === "quote" ? "Request Quote" : "Send Enquiry"}
         </Button>

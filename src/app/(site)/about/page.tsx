@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/basePath";
 import Image from "next/image";
 import { PageHeader, SectionHeading } from "@/components/ui/Section";
 import { Reveal, ImageReveal } from "@/components/motion/Reveal";
@@ -24,8 +25,8 @@ export default async function AboutPage() {
         <div className="container-x grid gap-14 lg:grid-cols-[1.2fr_1fr]">
           <Reveal className="prose-am text-[17px]">{paragraphs.map((p) => <p key={p.slice(0, 32)}>{p}</p>)}</Reveal>
           <div className="grid gap-4">
-            <ImageReveal className="relative aspect-[4/3]"><Image src="/images/mould-blocks-coated.webp" alt="Coated mould blocks" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" /></ImageReveal>
-            <ImageReveal className="relative aspect-[4/3]"><Image src="/images/flange-ring-coated.webp" alt="Coated flange ring" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" /></ImageReveal>
+            <ImageReveal className="relative aspect-[4/3]"><Image src={withBase("/images/mould-blocks-coated.webp")} alt="Coated mould blocks" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" /></ImageReveal>
+            <ImageReveal className="relative aspect-[4/3]"><Image src={withBase("/images/flange-ring-coated.webp")} alt="Coated flange ring" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" /></ImageReveal>
           </div>
         </div>
       </section>

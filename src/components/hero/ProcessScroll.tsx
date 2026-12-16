@@ -1,4 +1,5 @@
 "use client";
+import { basePath, withBase } from "@/lib/basePath";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
@@ -9,8 +10,8 @@ import { useEffect, useRef, useState } from "react";
  * the finished coated mould cavity.
  */
 const FRAMES = 48;
-const frameSrc = (i: number) => `/process/f${String(i).padStart(2, "0")}.webp`;
-const FINAL = "/images/en-sio2-mould-cavity.webp";
+const frameSrc = (i: number) => `${basePath}/process/f${String(i).padStart(2, "0")}.webp`;
+const FINAL = withBase("/images/en-sio2-mould-cavity.webp");
 
 const STEPS = [
   { k: "01", t: "The component", d: "A steel mould cavity arrives for treatment. Every surface, including the deep curved cavity, needs the same protection." },

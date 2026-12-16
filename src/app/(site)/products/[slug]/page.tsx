@@ -53,7 +53,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const wa = `https://wa.me/${company.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello ADD MET, I would like details about ${p.name}.`)}`;
   const ld = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.short || undefined,
-    image: p.images.map((i) => `${siteUrl}${i.src}`), brand: { "@type": "Brand", name: "ADD MET" }, url: `${siteUrl}/products/${p.slug}`,
+    image: p.images.map((i) => (i.src.startsWith("http") ? i.src : `${new URL(siteUrl).origin}${i.src}`)), brand: { "@type": "Brand", name: "ADD MET" }, url: `${siteUrl}/products/${p.slug}`,
   };
 
   return (
