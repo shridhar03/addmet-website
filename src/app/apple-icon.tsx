@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 import { LogoSvgStatic } from "@/components/brand/LogoSvgStatic";
 
+export const dynamic = "force-static";
+
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
