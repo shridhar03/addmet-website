@@ -1,0 +1,12 @@
+User-Agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /order-confirmation
+Disallow: /auth
+
+Host: https://shridhar03.github.io/addmet-website
+Sitemap: https://shridhar03.github.io/addmet-website/sitemap.xml
