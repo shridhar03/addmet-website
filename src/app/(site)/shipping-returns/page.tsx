@@ -2,7 +2,7 @@ import { LegalPage } from "@/components/legal/LegalPage";
 import { company } from "@/content/company";
 import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = pageMetadata({ title: "Shipping and Returns Policy", description: "Shipping, returns, cancellation and refund policy for online orders.", path: "/shipping-returns" });
+export const metadata = pageMetadata({ title: "Shipping and Returns Policy", description: "Shipping, returns, cancellation and refund policy for ADD MET Surface Technology orders and coated components.", path: "/shipping-returns" });
 
 export default function Page() {
   return (

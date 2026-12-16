@@ -105,7 +105,7 @@ export async function getProducts(query: ProductQuery = {}): Promise<ProductCard
 }
 
 export type ProductDetail = ProductCard & {
-  description: string | null; applications: string[]; gst_rate: number; shipping_paise: number;
+  description: string | null; applications: string[]; properties: string[]; benefits: string[]; industries: string[]; gst_rate: number; shipping_paise: number;
   datasheet: string | null; images: { src: string; alt: string }[];
   specs: { label: string; value: string }[];
   variants: { id: string; name: string; sku: string | null; price_paise: number | null; stock_status: string }[];
@@ -118,7 +118,7 @@ export const getProduct = cache(async (slug: string): Promise<ProductDetail | nu
   const { data, error } = await c
     .from("products")
     .select(
-      `${CARD_SELECT},description,applications,gst_rate,shipping_paise,datasheet_path,category_id,product_specifications(label,value,sort_order),product_variants(id,name,sku,price_paise,stock_status,sort_order)`,
+      `${CARD_SELECT},description,applications,properties,benefits,industries,gst_rate,shipping_paise,datasheet_path,category_id,product_specifications(label,value,sort_order),product_variants(id,name,sku,price_paise,stock_status,sort_order)`,
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -129,7 +129,7 @@ export const getProduct = cache(async (slug: string): Promise<ProductDetail | nu
   const by = (a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order;
   return {
     ...toCard(r),
-    description: r.description, applications: r.applications ?? [], gst_rate: Number(r.gst_rate),
+    description: r.description, applications: r.applications ?? [], properties: r.properties ?? [], benefits: r.benefits ?? [], industries: r.industries ?? [], gst_rate: Number(r.gst_rate),
     shipping_paise: r.shipping_paise, category_id: r.category_id,
     datasheet: publicAssetUrl(r.datasheet_path),
     images: [...r.product_images].sort(by).map((i: { storage_path: string; alt: string }) => ({ src: publicAssetUrl(i.storage_path)!, alt: i.alt || r.name })),

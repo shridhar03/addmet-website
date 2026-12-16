@@ -14,6 +14,14 @@ export const enquirySchema = z.object({
   interest: z.string().trim().max(200).optional().or(z.literal("")),
   enquiryType: z.enum(["general", "quote", "service", "product"]).default("general"),
   quantity: z.string().trim().max(120).optional().or(z.literal("")),
+  material: z.string().trim().max(80).optional().or(z.literal("")),
+  partSize: z.string().trim().max(120).optional().or(z.literal("")),
+  thickness: z.string().trim().max(80).optional().or(z.literal("")),
+  purpose: z.string().trim().max(120).optional().or(z.literal("")),
+  neededBy: z.string().trim().max(40).optional().or(z.literal("")),
+  // DPDP Act 2023: processing needs free, specific, informed consent (an unticked box the person ticks).
+  consent: z.literal("yes", { error: "Please agree so we can use your details to reply" }),
+  consentVersion: z.string().trim().max(40).optional(),
   message: z.string().trim().min(10, "Please add a few more details (10+ characters)").max(5000),
   sourcePage: z.string().trim().max(300).optional(),
   // anti-spam

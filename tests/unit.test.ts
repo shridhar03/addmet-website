@@ -54,7 +54,8 @@ test("file sniffing checks real magic bytes", () => {
 test("slugify", () => assert.equal(slugify("  Nickel–PTFE Coating (Grade A) "), "nickel-ptfe-coating-grade-a"));
 
 test("enquiry schema: valid, honeypot, bad email", () => {
-  const base = { fullName: "Asha Patil", email: "ASHA@Example.com", message: "Need ENP on 200 brass pins" };
+  const base = { fullName: "Asha Patil", email: "ASHA@Example.com", message: "Need ENP on 200 brass pins", consent: "yes" };
+  assert.ok(!enquirySchema.safeParse({ ...base, consent: "" }).success, "consent is required");
   const ok = enquirySchema.safeParse(base);
   assert.ok(ok.success && ok.data.email === "asha@example.com");
   assert.ok(!enquirySchema.safeParse({ ...base, website: "http://spam" }).success);

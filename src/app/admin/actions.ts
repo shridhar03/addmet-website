@@ -150,6 +150,9 @@ const productSchema = z.object({
   short_description: z.string().trim().max(400).optional(),
   description: z.string().trim().max(20000).optional(),
   applications: z.string().optional(),
+  properties: z.string().optional(),
+  benefits: z.string().optional(),
+  industries: z.string().optional(),
   purchase_mode: z.enum(["fixed_price", "quote_only", "unavailable"]),
   price: z.string().trim().optional(),
   gst_rate: z.coerce.number().min(0).max(28),
@@ -165,6 +168,8 @@ const rupeesToPaise = (s?: string) => {
   return Math.round(Number(s) * 100);
 };
 
+const lines = (v?: string) => (v || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean).slice(0, 50);
+
 export async function saveProduct(id: string | null, _prev: ActionState, fd: FormData): Promise<ActionState> {
   let newId = id;
   try {
@@ -174,7 +179,7 @@ export async function saveProduct(id: string | null, _prev: ActionState, fd: For
     const row = {
       name: d.name, slug: slugify(d.slug || d.name), sku: d.sku || null, category_id: d.category_id || null,
       short_description: d.short_description || null, description: d.description || null,
-      applications: (d.applications || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+      applications: lines(d.applications), properties: lines(d.properties), benefits: lines(d.benefits), industries: lines(d.industries),
       purchase_mode: d.purchase_mode, price_paise: price, gst_rate: d.gst_rate, shipping_paise: rupeesToPaise(d.shipping) ?? 0,
       stock_status: d.stock_status, status: d.status, is_featured: fd.get("is_featured") === "on",
       datasheet_path: d.datasheet_path || null,

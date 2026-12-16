@@ -35,7 +35,7 @@ async function load(slug: string): Promise<View | null> {
   if (!p) return null;
   return {
     slug: p.slug, name: p.name, short: p.short_description ?? "", category: p.category?.name ?? null, images: p.images,
-    properties: [], overview: p.description ? p.description.split(/\n{2,}/) : [], benefits: [], applications: p.applications,
+    properties: p.properties, overview: p.description ? p.description.split(/\n{2,}/) : [], benefits: p.benefits, applications: [...p.applications, ...p.industries.filter((i) => !p.applications.includes(i))],
     specs: p.specs, treatmentHref: null, datasheet: p.datasheet,
   };
 }

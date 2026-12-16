@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata = pageMetadata({
   title: "Products",
-  description: "ADD MET coatings and surface treatments — chemical nickel, ENLUBE, electroless nickel carbide and silicon dioxide, passivation and mechanical treatment. Send an enquiry for your components.",
+  description: "ADD MET coatings: chemical nickel, ENLUBE, nickel carbide, nickel silicon dioxide, passivation and mechanical treatment. Enquire for a quote.",
   path: "/products",
 });
 

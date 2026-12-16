@@ -5,7 +5,7 @@ import { getCertifications } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
-export const metadata = pageMetadata({ title: "Certifications", description: "Certifications held by ADD MET Surface Technology.", path: "/certifications" });
+export const metadata = pageMetadata({ title: "Certifications", description: "Certifications and quality approvals held by ADD MET Surface Technology, Kolhapur, for chemical nickel and surface coating work.", path: "/certifications" });
 
 export default async function CertificationsPage() {
   const certs = await getCertifications();

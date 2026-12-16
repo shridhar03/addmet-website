@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { company } from "@/content/company";
 import Link from "next/link";
 import { isStaticExport } from "@/lib/basePath";
+import { buildEnquiryText, CONSENT_VERSION, MATERIALS, PURPOSES } from "@/lib/enquiryMessage";
 
 type Errors = Partial<Record<string, string>>;
 
@@ -21,6 +22,7 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
   const [reference, setReference] = useState("");
   const [fileName, setFileName] = useState("");
   const [fallback, setFallback] = useState<{ mail: string; wa: string } | null>(null);
+  const [waAfter, setWaAfter] = useState("");
   const startedAt = useRef(0);
   useEffect(() => { startedAt.current = Date.now(); }, []);
 
@@ -34,6 +36,7 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) e.email = "Enter a valid email address";
     if (phone && !/^[+0-9 ()-]{7,30}$/.test(phone)) e.phone = "Enter a valid phone number";
     if (msg.length < 10) e.message = "Please add a few more details (10+ characters)";
+    if (fd.get("consent") !== "yes") e.consent = "Please agree so we can use your details to reply";
     const file = fd.get("attachment");
     if (file instanceof File && file.size > 0) {
       if (file.size > 10 * 1024 * 1024) e.attachment = "File must be 10 MB or smaller";
@@ -55,30 +58,26 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
     fd.set("enquiryType", type);
     fd.set("startedAt", String(startedAt.current));
     fd.set("sourcePage", window.location.pathname);
+    fd.set("consentVersion", CONSENT_VERSION);
+    const file = fd.get("attachment");
+    const get = (k: string) => (k === "hasAttachment" ? (file instanceof File && file.size > 0 ? "1" : "") : String(fd.get(k) || "").trim());
+
+    // Static site (GitHub Pages): nothing to save to, so open WhatsApp straight away with the full requirement.
+    if (isStaticExport) {
+      const t = buildEnquiryText(get, type);
+      window.open(t.whatsapp, "_blank", "noopener");
+      setFallback({ mail: t.mail, wa: t.whatsapp });
+      return;
+    }
+
     setState("sending");
     try {
-      // The static GitHub Pages build has no server, so it goes straight to the email / WhatsApp hand-off.
-      const res = isStaticExport ? new Response(null, { status: 503 }) : await fetch("/api/enquiries", { method: "POST", body: fd });
+      const res = await fetch("/api/enquiries", { method: "POST", body: fd });
       const json = await res.json().catch(() => ({}));
       if (res.status === 503) {
-        // Online enquiries aren't connected yet: hand the same details to email or WhatsApp instead.
-        const v = (k: string) => String(fd.get(k) || "").trim();
-        const lines = [
-          `Name: ${v("fullName")}`,
-          ...(v("companyName") ? [`Company: ${v("companyName")}`] : []),
-          `Email: ${v("email")}`,
-          ...(v("phone") ? [`Phone: ${v("phone")}`] : []),
-          ...(v("interest") ? [`Product / service: ${v("interest")}`] : []),
-          ...(v("quantity") ? [`Quantity: ${v("quantity")}`] : []),
-          "",
-          v("message"),
-        ];
-        const body = lines.join("\n");
-        const subject = `${type === "general" ? "Enquiry" : "Quotation request"}${v("interest") ? ` – ${v("interest")}` : ""}`;
-        setFallback({
-          mail: `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
-          wa: `https://wa.me/${company.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`${subject}\n\n${body}`)}`,
-        });
+        // Online enquiries aren't connected yet: hand the same details to WhatsApp or email instead.
+        const t = buildEnquiryText(get, type);
+        setFallback({ mail: t.mail, wa: t.whatsapp });
         setState("idle");
         return;
       }
@@ -89,6 +88,8 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
         return;
       }
       setReference(json.reference);
+      // Saved: also offer the same requirement on WhatsApp, quoting the reference.
+      setWaAfter(buildEnquiryText(get, type, json.reference).whatsapp);
       setState("done");
       form.reset();
     } catch {
@@ -103,7 +104,15 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
         <CheckCircle2 className="size-10 text-steel-600" aria-hidden />
         <h3 className="mt-5 text-2xl font-semibold text-navy-900">Thank you — we&apos;ve received your {type === "quote" ? "quote request" : "enquiry"}.</h3>
         <p className="mt-3 text-ink/70">Your reference is <strong className="font-mono text-navy-900">{reference}</strong>. Our team will get back to you shortly.</p>
-        <Button variant="outline-dark" className="mt-6" onClick={() => setState("idle")}>Send another enquiry</Button>
+        <div className="mt-6 flex flex-wrap gap-3">
+          {waAfter && (
+            <a href={waAfter} target="_blank" rel="noopener" className="venom group relative isolate inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full bg-gold-400 px-6 py-3 text-[14px] font-semibold text-navy-900 [--venom:var(--color-navy-900)] [--venom-ink:#fff]">
+              <span aria-hidden className="venom__goo"><span /><span /><span /><span /><span /></span>
+              <span className="relative inline-flex items-center gap-2"><MessageCircle aria-hidden className="size-4" /> Also send on WhatsApp</span>
+            </a>
+          )}
+          <Button variant="outline-dark" onClick={() => setState("idle")}>Send another enquiry</Button>
+        </div>
       </div>
     );
   }
@@ -112,16 +121,16 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
     return (
       <div role="status" className="rounded-[6px] border border-line bg-white p-6 sm:p-10">
         <CheckCircle2 className="size-10 text-steel-600" aria-hidden />
-        <h3 className="mt-5 text-2xl font-semibold text-navy-900">Your enquiry is ready to send.</h3>
-        <p className="mt-3 text-ink/70">Choose how to send it. Your details are already filled in, so just press send in your email app or WhatsApp.</p>
+        <h3 className="mt-5 text-2xl font-semibold text-navy-900">Your enquiry is ready to send on WhatsApp.</h3>
+        <p className="mt-3 text-ink/70">Your requirement is already typed into the message. Press the button below and then send it in WhatsApp.</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <a href={fallback.mail} className="venom group relative isolate inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full bg-gold-400 px-6 py-3 text-[14px] font-semibold text-navy-900 [--venom:var(--color-navy-900)] [--venom-ink:#fff]">
-            <span aria-hidden className="venom__goo"><span /><span /><span /><span /><span /></span>
-            <span className="relative inline-flex items-center gap-2"><Mail aria-hidden className="size-4" /> Send by email</span>
-          </a>
-          <a href={fallback.wa} target="_blank" rel="noopener" className="venom group relative isolate inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full border border-ink/25 px-6 py-3 text-[14px] font-semibold text-ink [--venom:var(--color-navy-900)] [--venom-ink:#fff]">
+          <a href={fallback.wa} target="_blank" rel="noopener" className="venom group relative isolate inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full bg-gold-400 px-6 py-3 text-[14px] font-semibold text-navy-900 [--venom:var(--color-navy-900)] [--venom-ink:#fff]">
             <span aria-hidden className="venom__goo"><span /><span /><span /><span /><span /></span>
             <span className="relative inline-flex items-center gap-2"><MessageCircle aria-hidden className="size-4" /> Send on WhatsApp</span>
+          </a>
+          <a href={fallback.mail} className="venom group relative isolate inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full border border-ink/25 px-6 py-3 text-[14px] font-semibold text-ink [--venom:var(--color-navy-900)] [--venom-ink:#fff]">
+            <span aria-hidden className="venom__goo"><span /><span /><span /><span /><span /></span>
+            <span className="relative inline-flex items-center gap-2"><Mail aria-hidden className="size-4" /> Send by email instead</span>
           </a>
         </div>
         <p className="mt-5 text-[14px] text-ink/60">Or call us on <a href={company.phoneHref} className="font-semibold text-navy-900 underline">{company.phone}</a>.</p>
@@ -145,22 +154,45 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
         <div><label htmlFor="email" className="label">Email *</label><input id="email" name="email" type="email" autoComplete="email" required className="field" {...aria("email")} />{err("email")}</div>
         <div><label htmlFor="phone" className="label">Phone</label><input id="phone" name="phone" type="tel" autoComplete="tel" className="field" {...aria("phone")} />{err("phone")}</div>
       </div>
-      <div className={`grid gap-5 ${type !== "general" ? "sm:grid-cols-[2fr_1fr]" : ""}`}>
-        <div>
-          <label htmlFor="interest" className="label">Interested service / product</label>
-          <select id="interest" name="interest" defaultValue={defaultInterest} className="field">
-            <option value="">Select (optional)</option>
-            {defaultInterest && !interests.includes(defaultInterest) && <option value={defaultInterest}>{defaultInterest}</option>}
-            {interests.map((i) => <option key={i} value={i}>{i}</option>)}
-            <option value="Not sure — need advice">Not sure — need advice</option>
-          </select>
-        </div>
-        {type !== "general" && <div><label htmlFor="quantity" className="label">Quantity / batch size</label><input id="quantity" name="quantity" className="field" placeholder="e.g. 200 pcs" /></div>}
-      </div>
       <div>
-        <label htmlFor="message" className="label">{type !== "general" ? "Component details (material, size, required thickness, quantity) *" : "Message *"}</label>
+        <label htmlFor="interest" className="label">Interested service / product</label>
+        <select id="interest" name="interest" defaultValue={defaultInterest} className="field">
+          <option value="">Select (optional)</option>
+          {defaultInterest && !interests.includes(defaultInterest) && <option value={defaultInterest}>{defaultInterest}</option>}
+          {interests.map((i) => <option key={i} value={i}>{i}</option>)}
+          <option value="Not sure — need advice">Not sure — need advice</option>
+        </select>
+      </div>
+      {type !== "general" && (
+        <fieldset className="grid gap-5 rounded-[6px] border border-line p-4 sm:grid-cols-2 sm:p-5">
+          <legend className="px-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-navy-900">Your requirement</legend>
+          <div>
+            <label htmlFor="material" className="label">Base material</label>
+            <select id="material" name="material" defaultValue="" className="field">
+              <option value="">Select (optional)</option>
+              {MATERIALS.map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="purpose" className="label">Main requirement</label>
+            <select id="purpose" name="purpose" defaultValue="" className="field">
+              <option value="">Select (optional)</option>
+              {PURPOSES.map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
+          </div>
+          <div><label htmlFor="partSize" className="label">Part size / dimensions</label><input id="partSize" name="partSize" maxLength={120} className="field" placeholder="e.g. 250 × 120 × 60 mm" /></div>
+          <div><label htmlFor="thickness" className="label">Required coating thickness</label><input id="thickness" name="thickness" maxLength={80} className="field" placeholder="e.g. 20 µm, or not sure" /></div>
+          <div><label htmlFor="quantity" className="label">Quantity / batch size</label><input id="quantity" name="quantity" maxLength={120} className="field" placeholder="e.g. 200 pcs" /></div>
+          <div><label htmlFor="neededBy" className="label">Needed by</label><input id="neededBy" name="neededBy" type="date" className="field" /></div>
+        </fieldset>
+      )}
+      <div>
+        <label htmlFor="message" className="label">{type !== "general" ? "Describe your component and what you need *" : "Message *"}</label>
         <textarea id="message" name="message" rows={5} required className="field resize-y" {...aria("message")} />{err("message")}
       </div>
+      {isStaticExport ? (
+        <p className="flex items-center gap-2 text-[13px] text-ink/60"><Paperclip className="size-4" aria-hidden /> Have a drawing or photo? Attach it in WhatsApp after the message opens.</p>
+      ) : (
       <div>
         <label htmlFor="attachment" className="label">Attachment (drawing or photo — PDF, JPG, PNG, WebP, max 10 MB)</label>
         <label htmlFor="attachment" className="flex cursor-pointer items-center gap-3 border border-dashed border-line bg-mist px-4 py-3 text-[14px] text-ink/70 hover:border-steel-600">
@@ -169,11 +201,23 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
         <input id="attachment" name="attachment" type="file" accept=".pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")} {...aria("attachment")} />
         {err("attachment")}
       </div>
+      )}
       {state === "error" && <p role="alert" className="border-l-2 border-red-700 bg-red-50 px-4 py-3 text-[14px] text-red-800">{message}</p>}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-[13px] text-ink/55">By submitting you agree to our <Link href="/privacy-policy" className="underline">privacy policy</Link>.</p>
+      {/* DPDP Act 2023 consent notice: what we collect, why, and how to withdraw. The box starts unticked. */}
+      <div>
+        <label className="flex items-start gap-3 text-[13px] leading-relaxed text-ink/70">
+          <input type="checkbox" name="consent" value="yes" className="mt-0.5 size-4 shrink-0 accent-navy-900" {...aria("consent")} />
+          <span>
+            I agree that ADD MET Surface Technology may use my name, contact details and requirement only to reply to this enquiry and send a quotation.
+            {isStaticExport ? " The enquiry is sent through WhatsApp (or email if I choose)." : " A copy may also be sent through WhatsApp if I choose."}{" "}
+            I can withdraw consent or ask for my data to be deleted at any time by writing to <a href={`mailto:${company.email}`} className="underline">{company.email}</a>. See the <Link href="/privacy-policy" className="underline">privacy notice</Link>.
+          </span>
+        </label>
+        {err("consent")}
+      </div>
+      <div className="flex flex-wrap items-center justify-end gap-4">
         <Button type="submit" disabled={state === "sending"}>
-          {state === "sending" ? <><Loader2 className="size-4 animate-spin" /> Sending…</> : type === "quote" ? "Request Quote" : "Send Enquiry"}
+          {state === "sending" ? <><Loader2 className="size-4 animate-spin" /> Sending…</> : isStaticExport ? <><MessageCircle aria-hidden className="size-4" /> Send on WhatsApp</> : type === "quote" ? "Request Quote" : "Send Enquiry"}
         </Button>
       </div>
     </form>

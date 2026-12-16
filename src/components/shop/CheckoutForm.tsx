@@ -74,6 +74,7 @@ export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) 
     body.set("interest", "Online cart");
     body.set("startedAt", String(startedAt.current));
     body.set("sourcePage", "/checkout");
+    body.set("consent", fd.get("consent") === "yes" ? "yes" : "");
     body.set("message", "Quotation requested for cart:\n" + items.map((i) => `- ${i.name}${i.variantName ? ` (${i.variantName})` : ""} × ${i.quantity}`).join("\n") + (fd.get("notes") ? `\n\nNotes: ${fd.get("notes")}` : ""));
     const res = await fetch("/api/enquiries", { method: "POST", body });
     const json = await res.json().catch(() => ({}));
@@ -164,6 +165,10 @@ export function CheckoutForm({ paymentsEnabled }: { paymentsEnabled: boolean }) 
           </>
         )}
         <div><label className="label" htmlFor="notes">Order notes</label><textarea id="notes" name="notes" rows={3} maxLength={1000} className="field" /></div>
+        <label className="flex items-start gap-3 text-[13px] leading-relaxed text-ink/70">
+          <input type="checkbox" name="consent" value="yes" required className="mt-0.5 size-4 shrink-0 accent-navy-900" />
+          <span>I agree that ADD MET may use the details above to process this request and contact me about it, as described in the <a href="/privacy-policy" className="underline">privacy policy</a>. I can withdraw this consent at any time.</span>
+        </label>
       </div>
 
       <aside className="h-fit border border-line bg-white p-7 lg:sticky lg:top-28">

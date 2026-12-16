@@ -19,9 +19,9 @@ import { pageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
 export const metadata = pageMetadata({
-  title: "Chemical Nickel & Advanced Surface Coatings in Kolhapur",
+  title: "Chemical Nickel Coating in Kolhapur",
   description:
-    "ADD MET Surface Technology provides chemical nickel and special plating for critical and precision metal components — corrosion, wear and abrasion resistance, hardness, lubricity and high-temperature stability.",
+    "Chemical nickel, ENLUBE, nickel carbide and non-stick coatings for precision parts in Kolhapur. Corrosion and wear resistance. Send an enquiry.",
   path: "/",
 });
 

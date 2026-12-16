@@ -1,3 +1,5 @@
+# To deploy automatically on every push, move this file to .github/workflows/
+# (pushing workflow files needs a GitHub sign-in with the "workflow" permission).
 # Builds the static version of the site and publishes it to GitHub Pages
 # (https://shridhar03.github.io/addmet-website) on every push to main.
 name: Deploy to GitHub Pages

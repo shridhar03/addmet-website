@@ -66,6 +66,12 @@ export async function POST(req: Request) {
       interest: d.interest || null,
       enquiry_type: d.enquiryType,
       quantity: d.quantity || null,
+      requirements: Object.fromEntries(
+        ([["material", d.material], ["part_size", d.partSize], ["thickness", d.thickness], ["purpose", d.purpose], ["needed_by", d.neededBy]] as const)
+          .filter(([, v]) => v),
+      ),
+      consent_version: d.consentVersion || "unknown",
+      consent_at: new Date().toISOString(),
       message: d.message,
       attachment_path: attachmentPath,
       source_page: d.sourcePage?.slice(0, 300) || null,

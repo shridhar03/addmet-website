@@ -2,33 +2,98 @@ import { LegalPage } from "@/components/legal/LegalPage";
 import { company } from "@/content/company";
 import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = pageMetadata({ title: "Privacy Policy", description: "How ADD MET Surface Technology collects and uses personal information.", path: "/privacy-policy" });
+export const metadata = pageMetadata({
+  title: "Privacy Notice",
+  description: "How ADD MET Surface Technology collects, uses and protects personal data under India's Digital Personal Data Protection Act, 2023 and DPDP Rules, 2025.",
+  path: "/privacy-policy",
+});
 
+/**
+ * Privacy notice written for the Digital Personal Data Protection Act, 2023 (DPDP Act)
+ * and the Digital Personal Data Protection Rules, 2025. Items in [brackets] are business
+ * decisions ADD MET must confirm.
+ */
 export default function Page() {
+  const mail = <a href={`mailto:${company.email}`}>{company.email}</a>;
   return (
-    <LegalPage title="Privacy Policy" updated="10 December 2026">
-      <p>{company.legalName} (&ldquo;we&rdquo;, &ldquo;us&rdquo;) respects your privacy. This policy explains what information we collect through this website and how we use it.</p>
-      <h2>Information we collect</h2>
+    <LegalPage title="Privacy Notice" updated="16 December 2026">
+      <p>
+        {company.legalName} (&ldquo;ADD MET&rdquo;, &ldquo;we&rdquo;) is the <strong>Data Fiduciary</strong> for the personal data you share on this website.
+        This notice explains, in plain language, what we collect, why, how long we keep it and how you can exercise your rights under the
+        Digital Personal Data Protection Act, 2023 and the Digital Personal Data Protection Rules, 2025.
+      </p>
+
+      <h2>1. What we collect and why</h2>
       <ul>
-        <li>Enquiry and quotation details you submit: name, company, email, phone, message and any file you attach.</li>
-        <li>Order details: name, contact details, billing and shipping addresses, GSTIN (optional) and the products ordered.</li>
-        <li>Payment status from our payment provider (Razorpay). We do not receive or store your card, UPI or bank credentials.</li>
-        <li>A one-way hash of your IP address, used only to prevent spam and abuse.</li>
+        <li><strong>Enquiry and quotation requests:</strong> your name, company, email, phone number, the product or service you are interested in, your requirement (material, part size, coating thickness, quantity, date needed), your message and any drawing or photo you attach. <em>Purpose:</em> to reply to you and prepare a quotation.</li>
+        <li><strong>Proof of consent:</strong> the date and the version of this notice you agreed to. <em>Purpose:</em> to show that we had your consent, as the law requires.</li>
+        <li><strong>Security data:</strong> a one-way scrambled (hashed) form of your IP address, which cannot be turned back into the address. <em>Purpose:</em> to stop spam and abuse of the enquiry form.</li>
+        <li><strong>Orders (only if online ordering is switched on):</strong> billing and shipping details, optional GSTIN and the items ordered. <em>Purpose:</em> to fulfil the order and meet tax law. We never receive card, UPI or bank credentials.</li>
       </ul>
-      <h2>How we use it</h2>
+      <p>We do not use cookies for advertising or tracking, we do not sell personal data, and we do not use it for marketing unless you separately ask us to.</p>
+
+      <h2>2. Your consent</h2>
+      <p>
+        We process enquiry data only after you tick the consent box on the form. The box is never pre-ticked. You can <strong>withdraw consent at any time</strong>,
+        as easily as you gave it, by emailing {mail} or messaging us on WhatsApp. After you withdraw, we stop processing your data and delete it,
+        unless a law requires us to keep part of it (for example, invoices).
+      </p>
+
+      <h2>3. WhatsApp and email</h2>
+      <p>
+        If you choose to send your enquiry through WhatsApp or email, the message goes through that service (WhatsApp is run by Meta Platforms; email by your own provider),
+        and its own privacy terms also apply. Only send what you are comfortable sharing there.
+      </p>
+
+      <h2>4. Who we share it with</h2>
+      <p>Only with service providers that process data on our behalf and under our instructions (Data Processors), and only as much as they need:</p>
       <ul>
-        <li>To respond to enquiries, prepare quotations and fulfil orders.</li>
-        <li>To issue invoices and meet our tax and legal obligations.</li>
-        <li>To protect the website against spam and fraud.</li>
+        <li>Website hosting: GitHub Pages or Vercel.</li>
+        <li>Database and file storage: Supabase (servers in Mumbai, India, where available).</li>
+        <li>Payments, only if online ordering is enabled: Razorpay.</li>
       </ul>
-      <h2>Sharing</h2>
-      <p>We share data only with service providers needed to run this website and process orders — hosting (Vercel), database and storage (Supabase), payments (Razorpay) and courier partners [to be confirmed] — or where required by law. We do not sell personal information.</p>
-      <h2>Retention</h2>
-      <p>Enquiries are kept for [to be confirmed] and order records for as long as required by Indian tax law.</p>
-      <h2>Your choices</h2>
-      <p>You may ask us to access, correct or delete your personal information by emailing <a href={`mailto:${company.email}`}>{company.email}</a>.</p>
-      <h2>Contact</h2>
-      <p>{company.legalName}, {company.address.line1}, {company.address.locality}, {company.address.city} – {company.address.postalCode}. Phone {company.phone}.</p>
+      <p>We also disclose data where an Indian law or a lawful order requires it.</p>
+
+      <h2>5. How long we keep it</h2>
+      <ul>
+        <li>Enquiries that do not lead to an order: deleted <strong>[24 months — to be confirmed]</strong> after our last contact with you, or sooner if you ask.</li>
+        <li>Orders and invoices: kept for as long as Indian tax and accounting law requires.</li>
+        <li>Security and access logs: kept for one year, as the DPDP Rules require, then deleted.</li>
+      </ul>
+
+      <h2>6. How we protect it</h2>
+      <ul>
+        <li>All traffic is encrypted (HTTPS). Attachments are stored privately and opened only through short-lived links.</li>
+        <li>Database access is locked down by row-level security. Only ADD MET&rsquo;s administrator can read enquiries, and the admin account is protected by two-factor authentication.</li>
+        <li>Admin actions are recorded in an activity log.</li>
+      </ul>
+
+      <h2>7. Your rights</h2>
+      <p>Under the DPDP Act you can ask us to:</p>
+      <ul>
+        <li>give you a summary of the personal data we hold about you and how we process it;</li>
+        <li>correct, complete or update it;</li>
+        <li>erase it, where it is no longer needed or you withdraw consent;</li>
+        <li>nominate another person to exercise these rights if you die or become unable to;</li>
+        <li>resolve a grievance about how we handled your data.</li>
+      </ul>
+      <p>Write to {mail} with the subject &ldquo;Data request&rdquo;. We will reply within <strong>90 days</strong> at the latest, and usually much sooner. We may ask you to confirm your identity first.</p>
+
+      <h2>8. Grievance officer</h2>
+      <p>
+        <strong>[Name — to be confirmed]</strong>, Grievance Officer, {company.legalName}, {company.address.line1}, {company.address.locality}, {company.address.city} – {company.address.postalCode}.
+        Email {mail}, phone <a href={company.phoneHref}>{company.phone}</a>.
+        If you are not satisfied with our response, you can complain to the Data Protection Board of India.
+      </p>
+
+      <h2>9. Data breaches</h2>
+      <p>If a breach affects your personal data, we will inform you and the Data Protection Board of India as the DPDP Rules require, explaining what happened, the likely impact and what we are doing about it.</p>
+
+      <h2>10. Children</h2>
+      <p>This website is for businesses. We do not knowingly collect data from anyone under 18. If you are under 18, please do not submit the form.</p>
+
+      <h2>11. Changes</h2>
+      <p>If we change this notice, we will update the date above. If a change affects how we use data you have already given, we will ask for your consent again.</p>
     </LegalPage>
   );
 }
