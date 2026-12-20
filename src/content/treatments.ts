@@ -20,7 +20,7 @@ export type Treatment = {
   industries: string[]; // industry slugs
   images: { src: string; alt: string }[];
   /** Optional before/after photo pair of the same component, shown as a comparison slider. */
-  beforeAfter?: { before: string; after: string; alt: string; caption?: string };
+  beforeAfter?: { before: string; after: string; alt: string; caption?: string; illustration?: boolean };
   sortOrder: number;
 };
 
@@ -71,6 +71,12 @@ export const treatments: Treatment[] = [
       { src: withBase("/images/mould-cavity-coated.webp"), alt: "Chemical nickel coated mould cavity" },
       { src: withBase("/images/precision-pins-plated.webp"), alt: "Plated precision pins" },
     ],
+    beforeAfter: {
+      before: withBase("/images/before/mould-cavity-coated.webp"),
+      after: withBase("/images/mould-cavity-coated.webp"),
+      alt: "Mould cavity",
+      illustration: true,
+    },
     sortOrder: 1,
   },
   {
@@ -110,6 +116,12 @@ export const treatments: Treatment[] = [
       { src: withBase("/images/en-ptfe-mould-blocks.webp"), alt: "Mould blocks with electroless nickel PTFE coating" },
       { src: withBase("/images/en-ptfe-bushings.webp"), alt: "Coated cylindrical bushings" },
     ],
+    beforeAfter: {
+      before: withBase("/images/before/en-ptfe-mould-blocks.webp"),
+      after: withBase("/images/en-ptfe-mould-blocks.webp"),
+      alt: "Mould blocks",
+      illustration: true,
+    },
     sortOrder: 2,
   },
   {
@@ -137,6 +149,12 @@ export const treatments: Treatment[] = [
       { src: withBase("/images/black-en-threaded-rings.webp"), alt: "Threaded rings with black electroless nickel finish" },
       { src: withBase("/images/black-en-wall-panel.webp"), alt: "Laser-cut panel with black non-reflective finish" },
     ],
+    beforeAfter: {
+      before: withBase("/images/before/black-en-threaded-rings.webp"),
+      after: withBase("/images/black-en-threaded-rings.webp"),
+      alt: "Threaded rings",
+      illustration: true,
+    },
     sortOrder: 2.5,
   },
   {
@@ -175,6 +193,12 @@ export const treatments: Treatment[] = [
       { src: withBase("/images/enlube-gear-housing.webp"), alt: "Gear assembly in a housing" },
       { src: withBase("/images/enlube-linear-slide.webp"), alt: "Linear slide component" },
     ],
+    beforeAfter: {
+      before: withBase("/images/before/enlube-gear-housing.webp"),
+      after: withBase("/images/enlube-gear-housing.webp"),
+      alt: "Gear housing",
+      illustration: true,
+    },
     sortOrder: 3,
   },
   {
@@ -212,6 +236,12 @@ export const treatments: Treatment[] = [
       { src: withBase("/images/en-carbide-seal-rings.webp"), alt: "Coated rings" },
       { src: withBase("/images/en-carbide-housings.webp"), alt: "Coated housings" },
     ],
+    beforeAfter: {
+      before: withBase("/images/before/en-carbide-cylinder-bore.webp"),
+      after: withBase("/images/en-carbide-cylinder-bore.webp"),
+      alt: "Cylinder bore",
+      illustration: true,
+    },
     sortOrder: 4,
   },
   {
@@ -239,6 +269,12 @@ export const treatments: Treatment[] = [
     ],
     industries: ["injection-moulding"],
     images: [{ src: withBase("/images/en-sio2-mould-cavity.webp"), alt: "Coated mould cavity" }],
+    beforeAfter: {
+      before: withBase("/images/before/en-sio2-mould-cavity.webp"),
+      after: withBase("/images/en-sio2-mould-cavity.webp"),
+      alt: "Mould cavity",
+      illustration: true,
+    },
     sortOrder: 5,
   },
   {
@@ -265,6 +301,12 @@ export const treatments: Treatment[] = [
     ],
     industries: [],
     images: [{ src: withBase("/images/passivated-components.webp"), alt: "Stainless steel components" }],
+    beforeAfter: {
+      before: withBase("/images/before/passivated-components.webp"),
+      after: withBase("/images/passivated-components.webp"),
+      alt: "Stainless steel components",
+      illustration: true,
+    },
     sortOrder: 6,
   },
   {

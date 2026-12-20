@@ -73,7 +73,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               {p.beforeAfter ? (
                 <div className="grid gap-6">
                   <BeforeAfter pair={p.beforeAfter} />
-                  {p.images.length > 2 && <ProductGallery images={p.images} name={p.name} />}
+                  {p.images.length > 1 && <ProductGallery images={p.images} name={p.name} />}
                 </div>
               ) : <ProductGallery images={p.images} name={p.name} />}
             </Reveal>
