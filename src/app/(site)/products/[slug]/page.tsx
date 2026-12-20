@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, FileText, Phone } from "lucide-react";
 import { ProductGallery } from "@/components/shop/ProductGallery";
+import { BeforeAfter, type BeforeAfterPair } from "@/components/ui/BeforeAfter";
 import { CatalogCard } from "@/components/shop/CatalogCard";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { ButtonLink } from "@/components/ui/Button";
@@ -20,6 +21,7 @@ type View = {
   slug: string; name: string; short: string; category: string | null; images: { src: string; alt: string }[];
   properties: string[]; overview: string[]; benefits: string[]; applications: string[];
   specs: { label: string; value: string }[]; treatmentHref: string | null; datasheet: string | null;
+  beforeAfter?: BeforeAfterPair;
 };
 
 async function load(slug: string): Promise<View | null> {
@@ -28,7 +30,7 @@ async function load(slug: string): Promise<View | null> {
     return {
       slug: c.slug, name: c.name, short: c.short, category: c.category.name, images: c.images, properties: c.properties,
       overview: c.overview, benefits: c.benefits, applications: c.applications, specs: c.specs,
-      treatmentHref: `/surface-treatments/${c.slug}`, datasheet: null,
+      treatmentHref: `/surface-treatments/${c.slug}`, datasheet: null, beforeAfter: c.beforeAfter,
     };
   }
   const p = await getProduct(slug).catch(() => null);
@@ -67,7 +69,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </nav>
 
           <div className="mt-6 grid gap-10 lg:mt-8 lg:grid-cols-2 lg:gap-14">
-            <Reveal><ProductGallery images={p.images} name={p.name} /></Reveal>
+            <Reveal>
+              {p.beforeAfter ? (
+                <div className="grid gap-6">
+                  <BeforeAfter pair={p.beforeAfter} />
+                  {p.images.length > 2 && <ProductGallery images={p.images} name={p.name} />}
+                </div>
+              ) : <ProductGallery images={p.images} name={p.name} />}
+            </Reveal>
             <div>
               {p.category && <p className="inline-flex rounded-full bg-mist px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-steel-600">{p.category}</p>}
               <AnimatedText as="h1" fx="rise" text={p.name} className="mt-4 text-[clamp(1.8rem,3.6vw,2.75rem)] font-semibold leading-[1.08] text-navy-900" />

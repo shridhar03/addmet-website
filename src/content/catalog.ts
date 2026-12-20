@@ -1,7 +1,7 @@
 import { treatments, type Treatment } from "./treatments";
 
 /**
- * Enquiry-only product catalogue built from ADD MET's six treatment sheets
+ * Enquiry-only product catalogue built from ADD MET's treatment sheets
  * (the PDFs). No prices: each product page explains the coating and lets the
  * customer send an enquiry to buy.
  */
@@ -15,6 +15,8 @@ export const catalogCategories: CatalogCategory[] = [
 const categoryOf: Record<string, string> = {
   "chemical-nickel": "electroless-nickel",
   "electroless-nickel-carbide": "electroless-nickel",
+  "black-electroless-nickel": "electroless-nickel",
+  "electroless-nickel-ptfe": "lubricious",
   "electroless-nickel-silicon-dioxide": "lubricious",
   "enlube-coating": "lubricious",
   "stainless-steel-passivation": "finishing",

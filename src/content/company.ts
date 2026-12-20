@@ -93,4 +93,8 @@ export const gallery = [
   { src: withBase("/images/mould-blocks-coated.webp"), alt: "Four coated mould blocks", w: 720, h: 540 },
   { src: withBase("/images/flange-ring-coated.webp"), alt: "Coated circular flange ring", w: 720, h: 720 },
   { src: withBase("/images/precision-pins-plated.webp"), alt: "Batch of plated precision pins", w: 720, h: 540 },
+  { src: withBase("/images/en-ptfe-mould-blocks.webp"), alt: "Mould blocks with electroless nickel PTFE coating", w: 767, h: 900 },
+  { src: withBase("/images/en-ptfe-bushings.webp"), alt: "Coated cylindrical bushings", w: 747, h: 551 },
+  { src: withBase("/images/black-en-threaded-rings.webp"), alt: "Threaded rings with black electroless nickel finish", w: 495, h: 619 },
+  { src: withBase("/images/black-en-wall-panel.webp"), alt: "Laser-cut panel with black non-reflective finish", w: 675, h: 900 },
 ] as const;

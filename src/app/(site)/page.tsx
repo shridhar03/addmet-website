@@ -1,5 +1,6 @@
 import { withBase } from "@/lib/basePath";
 import Image from "next/image";
+import { BeforeAfter } from "@/components/ui/BeforeAfter";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Hero } from "@/components/hero/Hero";
@@ -12,7 +13,7 @@ import { CountUp } from "@/components/motion/CountUp";
 import { Parallax } from "@/components/motion/Parallax";
 import { CatalogCard } from "@/components/shop/CatalogCard";
 import { ProcessScroll } from "@/components/hero/ProcessScroll";
-import { catalog } from "@/content/catalog";
+import { catalog, getCatalogProduct } from "@/content/catalog";
 import { about, gallery, selectionFactors } from "@/content/company";
 import { getIndustries, getProducts, getServices } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -24,6 +25,8 @@ export const metadata = pageMetadata({
     "Chemical nickel, ENLUBE, nickel carbide and non-stick coatings for precision parts in Kolhapur. Corrosion and wear resistance. Send an enquiry.",
   path: "/",
 });
+
+const beforeAfterPair = getCatalogProduct("mechanical-surface-treatment")!.beforeAfter!;
 
 export default async function HomePage() {
   const [services, industries, featured] = await Promise.all([
@@ -73,7 +76,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-navy-900 py-24 text-white sm:py-32">
         <div className="container-x relative">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading dark fx="flip" eyebrowFx="type" eyebrow="Surface technology solutions" title="Six verified treatments. One precise standard." />
+            <SectionHeading dark fx="flip" eyebrowFx="type" eyebrow="Surface technology solutions" title="Eight proven treatments. One precise standard." />
             <ButtonLink href="/surface-treatments" variant="outline-light">All treatments</ButtonLink>
           </div>
           <ul className="mt-14 grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
@@ -201,10 +204,18 @@ export default async function HomePage() {
       {/* 9 — Featured applications: ADD MET's own photographs */}
       <section className="bg-navy-900 py-24 text-white sm:py-32">
         <div className="container-x">
-          <SectionHeading dark fx="track" eyebrowFx="scramble" eyebrow="Featured applications" title="Components we have coated." intro="Moulds, mould cavities, flanges and precision pins — photographed at ADD MET." />
-          <ul className="mt-12 grid auto-rows-[220px] gap-4 sm:grid-cols-2 lg:auto-rows-[260px] lg:grid-cols-4">
+          <SectionHeading dark fx="track" eyebrowFx="scramble" eyebrow="Featured applications" title="Components we have coated." intro="Moulds, bushings, threaded rings, flanges and precision pins, photographed at ADD MET." />
+          <div className="mt-12 grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
+            <BeforeAfter pair={beforeAfterPair} className="[&_figcaption]:text-white/60" />
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-400">Before &amp; after</p>
+              <h3 className="mt-3 text-2xl font-semibold sm:text-3xl">See the difference on a real mould.</h3>
+              <p className="mt-4 text-white/70">The same mould cavity before and after treatment at ADD MET: a clean, even, uniform surface. Drag the handle to compare.</p>
+            </div>
+          </div>
+          <ul className="mt-12 grid grid-flow-dense auto-rows-[220px] gap-4 sm:grid-cols-2 lg:auto-rows-[260px] lg:grid-cols-4">
             {gallery.map((g, i) => (
-              <li key={g.src} className={`relative ${i === 0 ? "sm:row-span-2" : ""} ${i === 1 ? "lg:col-span-2" : ""}`}>
+              <li key={g.src} className={`relative ${i === 0 ? "sm:row-span-2" : ""} ${i === 1 || i === 5 ? "lg:col-span-2" : ""} ${i === 7 ? "sm:col-span-2" : ""}`}>
                 <ImageReveal className="h-full bg-navy-800">
                   <Image src={g.src} alt={g.alt} fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover" />
                 </ImageReveal>

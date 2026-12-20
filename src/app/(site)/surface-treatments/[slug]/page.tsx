@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { BeforeAfter } from "@/components/ui/BeforeAfter";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, FileText } from "lucide-react";
@@ -75,7 +76,8 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
           </div>
 
           <aside className="grid content-start gap-6 lg:sticky lg:top-28">
-            {s.images.map((img) => (
+            {s.beforeAfter && <BeforeAfter pair={s.beforeAfter} sizes="(min-width:1024px) 35vw, 100vw" />}
+            {s.images.filter((img) => !s.beforeAfter || (img.src !== s.beforeAfter.before && img.src !== s.beforeAfter.after)).map((img) => (
               <ImageReveal key={img.src} className="relative aspect-[4/3] bg-navy-900">
                 <Image src={img.src} alt={img.alt} fill sizes="(min-width:1024px) 35vw, 100vw" className="object-cover" />
               </ImageReveal>
