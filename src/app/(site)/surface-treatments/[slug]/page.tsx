@@ -9,7 +9,9 @@ import { ButtonLink } from "@/components/ui/Button";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { getDocuments, getIndustries, getService, getServices } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { siteUrl } from "@/lib/env";
+import { absUrl } from "@/lib/env";
+import { serviceArea, treatmentSeo } from "@/content/seo";
+import { businessId } from "@/lib/seo/localBusiness";
 
 export const revalidate = 300;
 
@@ -20,7 +22,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const s = await getService((await params).slug);
   if (!s) return {};
-  return pageMetadata({ title: s.name, description: s.short, path: `/surface-treatments/${s.slug}`, image: s.images[0]?.src });
+  const seo = treatmentSeo[s.slug];
+  return pageMetadata({
+    title: seo?.title ?? `${s.name} in Kolhapur`,
+    description: seo?.description ?? `${s.short} ${s.name} at MIDC Shiroli, Kolhapur.`,
+    keywords: seo?.keywords,
+    path: `/surface-treatments/${s.slug}`,
+    image: s.images[0]?.src,
+  });
 }
 
 function List({ title, items }: { title: string; items: string[] }) {
@@ -44,9 +53,26 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
   const related = industries.filter((i) => s.industries.includes(i.slug));
   const relatedDocs = docs.filter((d) => d.title.toLowerCase().includes(s.name.split(" ")[0].toLowerCase()));
   const ld = {
-    "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.short,
-    provider: { "@type": "LocalBusiness", name: "ADD MET Surface Technology" }, areaServed: "IN",
-    url: `${siteUrl}/surface-treatments/${s.slug}`,
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Service",
+        name: s.name,
+        serviceType: treatmentSeo[s.slug]?.serviceType ?? s.name,
+        description: s.short,
+        provider: { "@id": businessId },
+        areaServed: serviceArea.map((name) => ({ "@type": "City", name })),
+        url: absUrl(`/surface-treatments/${s.slug}`),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: absUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Surface Treatments", item: absUrl("/surface-treatments") },
+          { "@type": "ListItem", position: 3, name: s.name, item: absUrl(`/surface-treatments/${s.slug}`) },
+        ],
+      },
+    ],
   };
   return (
     <>

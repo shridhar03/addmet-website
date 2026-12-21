@@ -14,6 +14,12 @@ export const metadata: Metadata = {
     "ADD MET Surface Technology, Kolhapur: chemical (electroless) nickel, ENLUBE, nickel carbide, nickel silicon dioxide coatings, stainless steel passivation and mechanical surface treatment for precision metal components.",
   applicationName: "ADD MET Surface Technology",
   formatDetection: { telephone: false },
+  keywords: [
+    "electroless nickel plating Kolhapur", "chemical nickel plating", "nickel PTFE coating", "surface treatment Kolhapur",
+    "MIDC Shiroli coating", "SS passivation Kolhapur", "mould coating Maharashtra",
+  ],
+  // Paste the code from Google Search Console (HTML tag method) into NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION.
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
 export const viewport: Viewport = { themeColor: "#071426", colorScheme: "light" };

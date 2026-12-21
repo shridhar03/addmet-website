@@ -8,8 +8,8 @@ import { pageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
 export const metadata = pageMetadata({
-  title: "Surface Treatments",
-  description: "Chemical nickel, ENLUBE, electroless nickel carbide, electroless nickel silicon dioxide, stainless steel passivation and mechanical surface treatment.",
+  title: "Surface Treatment & Coating Services in Kolhapur",
+  description: "Electroless nickel, nickel PTFE, black nickel, ENLUBE, nickel carbide, nickel silicon dioxide, SS passivation and mechanical surface treatment at MIDC Shiroli, Kolhapur.",
   path: "/surface-treatments",
 });
 

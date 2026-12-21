@@ -7,8 +7,8 @@ import { pageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
 export const metadata = pageMetadata({
-  title: "Industries We Serve",
-  description: "Surface coatings for oil & gas, automotive, injection moulding, food & pharmaceutical, packaging, electronics, aerospace & defence, textile and machinery.",
+  title: "Industries We Serve | Coatings in Kolhapur",
+  description: "Kolhapur surface coatings for oil & gas, automotive, injection moulding, food & pharmaceutical, packaging, electronics, aerospace & defence, textile and machinery.",
   path: "/industries",
 });
 

@@ -3,7 +3,7 @@ import { QuoteForm } from "@/components/forms/QuoteForm";
 import { getServices } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = pageMetadata({ title: "Request a Quote", description: "Request a quotation for chemical nickel, ENLUBE, nickel carbide, nickel silicon dioxide, passivation or mechanical surface treatment.", path: "/request-quote" });
+export const metadata = pageMetadata({ title: "Request a Coating Quote | Kolhapur", description: "Request a quotation for chemical nickel, ENLUBE, nickel carbide, nickel silicon dioxide, passivation or mechanical surface treatment.", path: "/request-quote" });
 
 export default async function QuotePage() {
   const services = await getServices();

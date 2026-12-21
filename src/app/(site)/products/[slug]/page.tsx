@@ -12,7 +12,8 @@ import { catalog, getCatalogProduct } from "@/content/catalog";
 import { company } from "@/content/company";
 import { getProduct } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { siteUrl } from "@/lib/env";
+import { absUrl, siteUrl } from "@/lib/env";
+import { treatmentSeo } from "@/content/seo";
 
 export const revalidate = 300;
 export const generateStaticParams = () => catalog.map((p) => ({ slug: p.slug }));
@@ -45,7 +46,16 @@ async function load(slug: string): Promise<View | null> {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const p = await load((await params).slug);
   if (!p) return {};
-  return pageMetadata({ title: p.name, description: p.short || `${p.name} from ADD MET Surface Technology.`, path: `/products/${p.slug}`, image: p.images[0]?.src });
+  const seo = treatmentSeo[p.slug];
+  return pageMetadata({
+    title: seo?.title ?? p.name,
+    description: seo?.description ?? (p.short || `${p.name} from ADD MET Surface Technology, Kolhapur.`),
+    keywords: seo?.keywords,
+    path: `/products/${p.slug}`,
+    // Catalogue products repeat the treatment page, so the treatment page is the one to rank.
+    canonicalPath: p.treatmentHref ?? undefined,
+    image: p.images[0]?.src,
+  });
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -55,7 +65,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const wa = `https://wa.me/${company.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello ADD MET, I would like details about ${p.name}.`)}`;
   const ld = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.short || undefined,
-    image: p.images.map((i) => (i.src.startsWith("http") ? i.src : `${new URL(siteUrl).origin}${i.src}`)), brand: { "@type": "Brand", name: "ADD MET" }, url: `${siteUrl}/products/${p.slug}`,
+    image: p.images.map((i) => (i.src.startsWith("http") ? i.src : `${new URL(siteUrl).origin}${i.src}`)), brand: { "@type": "Brand", name: "ADD MET" }, url: absUrl(`/products/${p.slug}`),
   };
 
   return (

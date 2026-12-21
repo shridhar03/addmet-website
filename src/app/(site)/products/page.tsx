@@ -6,7 +6,7 @@ import { getProducts } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata = pageMetadata({
-  title: "Products",
+  title: "Coating Products | Kolhapur",
   description: "ADD MET coatings: chemical nickel, ENLUBE, nickel carbide, nickel silicon dioxide, passivation and mechanical treatment. Enquire for a quote.",
   path: "/products",
 });

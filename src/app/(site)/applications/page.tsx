@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
 export const metadata = pageMetadata({
-  title: "Applications",
+  title: "Coating Applications: Moulds, Bores, Machine Parts",
   description: "Where ADD MET coatings are applied: moulds, cylinder bores, pistons, textile machinery, gauge blocks, castings, stainless steel components and more.",
   path: "/applications",
 });
