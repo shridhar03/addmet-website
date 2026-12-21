@@ -138,7 +138,7 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
       <div role="status" className="rounded-[6px] border border-line bg-white p-6 sm:p-10">
         <CheckCircle2 className="size-10 text-steel-600" aria-hidden />
         <h3 className="mt-5 text-2xl font-semibold text-navy-900">Your enquiry is ready to send on WhatsApp.</h3>
-        <p className="mt-3 text-ink/70">Check the message below. Press <strong>Send on WhatsApp</strong> and it opens already typed, ready for you to send.</p>
+        <p className="mt-3 text-ink/85">Check the message below. Press <strong>Send on WhatsApp</strong> and it opens already typed, ready for you to send.</p>
         <div className="mt-6 max-w-xl"><WhatsAppPreview text={fallback.text} /></div>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href={fallback.wa} target="_blank" rel="noopener" className="venom group relative isolate inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full bg-gold-400 px-6 py-3 text-[14px] font-semibold text-navy-900 [--venom:var(--color-navy-900)] [--venom-ink:#fff]">
@@ -150,12 +150,12 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
             <span className="relative inline-flex items-center gap-2"><Mail aria-hidden className="size-4" /> Send by email instead</span>
           </a>
         </div>
-        <p className="mt-5 text-[14px] text-ink/60">Or call us on <a href={company.phoneHref} className="font-semibold text-navy-900 underline">{company.phone}</a>.</p>
+        <p className="mt-5 text-[14px] text-ink/80">Or call us on <a href={company.phoneHref} className="font-semibold text-navy-900 underline">{company.phone}</a>.</p>
         <button type="button" onClick={() => setFallback(null)} className="mt-4 min-h-11 text-[14px] font-semibold text-steel-600 hover:text-navy-900">Edit my enquiry</button>
       </div>
   );
 
-  const err = (k: string) => errors[k] && <p id={`${k}-err`} className="mt-1.5 text-[13px] text-red-700">{errors[k]}</p>;
+  const err = (k: string) => errors[k] && <p id={`${k}-err`} className="mt-1.5 text-[13px] font-medium text-red-700">{errors[k]}</p>;
   const aria = (k: string) => ({ "aria-invalid": Boolean(errors[k]) || undefined, "aria-describedby": errors[k] ? `${k}-err` : undefined });
 
   return (
@@ -209,11 +209,11 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
         <textarea id="message" name="message" rows={5} required className="field resize-y" {...aria("message")} />{err("message")}
       </div>
       {isStaticExport ? (
-        <p className="flex items-center gap-2 text-[13px] text-ink/60"><Paperclip className="size-4" aria-hidden /> Have a drawing or photo? Attach it in WhatsApp after the message opens.</p>
+        <p className="flex items-center gap-2 text-[14px] font-medium text-ink/85"><Paperclip className="size-4" aria-hidden /> Have a drawing or photo? Attach it in WhatsApp after the message opens.</p>
       ) : (
       <div>
         <label htmlFor="attachment" className="label">Attachment (drawing or photo — PDF, JPG, PNG, WebP, max 10 MB)</label>
-        <label htmlFor="attachment" className="flex cursor-pointer items-center gap-3 border border-dashed border-line bg-mist px-4 py-3 text-[14px] text-ink/70 hover:border-steel-600">
+        <label htmlFor="attachment" className="flex cursor-pointer items-center gap-3 border border-dashed border-ink/30 bg-mist px-4 py-3 text-[14px] font-medium text-ink/85 hover:border-steel-600">
           <Paperclip className="size-4" aria-hidden /> {fileName || "Choose a file (optional)"}
         </label>
         <input id="attachment" name="attachment" type="file" accept=".pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")} {...aria("attachment")} />
@@ -223,8 +223,8 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
       {state === "error" && <p role="alert" className="border-l-2 border-red-700 bg-red-50 px-4 py-3 text-[14px] text-red-800">{message}</p>}
       {/* DPDP Act 2023 consent notice: what we collect, why, and how to withdraw. The box starts unticked. */}
       <div>
-        <label className="flex items-start gap-3 text-[13px] leading-relaxed text-ink/70">
-          <input type="checkbox" name="consent" value="yes" className="mt-0.5 size-4 shrink-0 accent-navy-900" {...aria("consent")} />
+        <label className="flex items-start gap-3 text-[14px] leading-relaxed text-ink/90">
+          <input type="checkbox" name="consent" value="yes" className="mt-1 size-[18px] shrink-0 accent-navy-900" {...aria("consent")} />
           <span>
             I agree that ADD MET Surface Technology may use my name, contact details and requirement only to reply to this enquiry and send a quotation.
             {isStaticExport ? " The enquiry is sent through WhatsApp (or email if I choose)." : " A copy may also be sent through WhatsApp if I choose."}{" "}

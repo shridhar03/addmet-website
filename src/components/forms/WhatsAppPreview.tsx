@@ -39,7 +39,7 @@ export function WhatsAppPreview({ text }: { text: string }) {
           </p>
         </div>
       </div>
-      <figcaption className="bg-white px-4 py-2 text-[12px] text-ink/60">This is how your message will look in WhatsApp.</figcaption>
+      <figcaption className="bg-white px-4 py-2 text-[13px] font-medium text-ink/80">This is how your message will look in WhatsApp.</figcaption>
     </figure>
   );
 }
