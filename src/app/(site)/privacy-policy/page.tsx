@@ -49,7 +49,7 @@ export default function Page() {
       <p>Only with service providers that process data on our behalf and under our instructions (Data Processors), and only as much as they need:</p>
       <ul>
         <li>Website hosting: GitHub Pages or Vercel.</li>
-        <li>Database and file storage: Supabase (servers in Mumbai, India, where available).</li>
+        <li>Website hosting, database and file storage: Hostinger.</li>
         <li>Payments, only if online ordering is enabled: Razorpay.</li>
       </ul>
       <p>We also disclose data where an Indian law or a lawful order requires it.</p>

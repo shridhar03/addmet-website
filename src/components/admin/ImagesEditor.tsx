@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Loader2, Trash2, Upload } from "lucide-react";
 import { uploadAsset } from "./Upload";
-import { publicAssetUrl } from "@/lib/supabase/storage";
+import { publicAssetUrl } from "@/lib/assets";
 
 export function ImagesEditor({ initial, folder, prefix = "image", hint = "First image is the main image. Remember to save the product." }: { initial: { path: string; alt: string }[]; folder: string; prefix?: string; hint?: string }) {
   const [imgs, setImgs] = useState(initial);

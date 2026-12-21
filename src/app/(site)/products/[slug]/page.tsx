@@ -11,7 +11,6 @@ import { AnimatedText } from "@/components/motion/TextFx";
 import { catalog as builtInCatalog } from "@/content/catalog";
 import { getCatalog, getCatalogItem } from "@/lib/data/catalog";
 import { company } from "@/content/company";
-import { getProduct } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { absUrl, siteUrl } from "@/lib/env";
 import { treatmentSeo } from "@/content/seo";
@@ -32,19 +31,11 @@ type View = {
 
 async function load(slug: string): Promise<View | null> {
   const c = await getCatalogItem(slug);
-  if (c) {
-    return {
-      slug: c.slug, name: c.name, short: c.short, category: c.category.name, images: c.images, properties: c.properties,
-      overview: c.overview, benefits: c.benefits, applications: c.applications, specs: c.specs,
-      treatmentHref: `/surface-treatments/${c.slug}`, datasheet: null, beforeAfter: c.beforeAfter,
-    };
-  }
-  const p = await getProduct(slug).catch(() => null);
-  if (!p) return null;
+  if (!c) return null;
   return {
-    slug: p.slug, name: p.name, short: p.short_description ?? "", category: p.category?.name ?? null, images: p.images,
-    properties: p.properties, overview: p.description ? p.description.split(/\n{2,}/) : [], benefits: p.benefits, applications: [...p.applications, ...p.industries.filter((i) => !p.applications.includes(i))],
-    specs: p.specs, treatmentHref: null, datasheet: p.datasheet,
+    slug: c.slug, name: c.name, short: c.short, category: c.category.name, images: c.images, properties: c.properties,
+    overview: c.overview, benefits: c.benefits, applications: c.applications, specs: c.specs,
+    treatmentHref: `/surface-treatments/${c.slug}`, datasheet: null, beforeAfter: c.beforeAfter,
   };
 }
 

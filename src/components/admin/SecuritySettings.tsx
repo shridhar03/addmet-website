@@ -1,42 +1,33 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { KeyRound, Loader2, Plus, ShieldCheck, Smartphone, Trash2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/browser";
+import { beginAddDevice, cancelAddDevice, changePassword as changePasswordAction, confirmAddDevice, removeDevice, type DeviceView } from "@/app/admin/(panel)/security/actions";
 import { Panel } from "./ui";
 
-type Factor = { id: string; friendly_name?: string; created_at: string };
 type Enrolling = { id: string; qr: string; secret: string };
 
 /**
  * Manage the admin's two-factor devices (TOTP authenticator apps) and password.
  * Adding a second phone as a backup means a lost phone doesn't lock the business out.
- * Supabase only allows these changes from a session that already passed 2FA (aal2).
+ * The server only allows these changes from a session that already passed 2FA.
  */
-export function SecuritySettings({ email }: { email: string }) {
-  const [factors, setFactors] = useState<Factor[] | null>(null);
+export function SecuritySettings({ email, initialDevices }: { email: string; initialDevices: DeviceView[] }) {
+  const router = useRouter();
+  const factors = initialDevices;
   const [enrolling, setEnrolling] = useState<Enrolling | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-
-  const load = useCallback(async () => {
-    const { data, error } = await createClient().auth.mfa.listFactors();
-    if (error) { setMsg({ ok: false, text: "Could not load your 2FA devices." }); return; }
-    setFactors(data.totp.filter((f) => f.status === "verified"));
-  }, []);
-  useEffect(() => { load(); }, [load]);
+  const done = (r: { ok: boolean; message?: string }) => { setMsg(r.message ? { ok: r.ok, text: r.message } : null); router.refresh(); };
 
   async function startAdd(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const name = String(new FormData(e.currentTarget).get("name") || "").trim() || "Backup phone";
+    const name = String(new FormData(e.currentTarget).get("name") || "");
     setBusy(true); setMsg(null);
-    const supabase = createClient();
-    // Clear any half-finished setup first.
-    const { data: all } = await supabase.auth.mfa.listFactors();
-    for (const f of all?.all.filter((f) => f.status === "unverified") ?? []) await supabase.auth.mfa.unenroll({ factorId: f.id });
-    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `${name} ${Date.now().toString(36).slice(-4)}` });
+    const r = await beginAddDevice(name).catch(() => ({ ok: false as const, message: "Could not start setup." }));
     setBusy(false);
-    if (error || !data) { setMsg({ ok: false, text: error?.message ?? "Could not start setup." }); return; }
-    setEnrolling({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
+    if (!r.ok || !r.data) { setMsg({ ok: false, text: r.ok ? "Could not start setup." : r.message }); return; }
+    setEnrolling({ id: r.data.factorId, qr: r.data.qr, secret: r.data.secret });
   }
 
   async function confirmAdd(e: React.FormEvent<HTMLFormElement>) {
@@ -45,39 +36,37 @@ export function SecuritySettings({ email }: { email: string }) {
     const code = String(new FormData(e.currentTarget).get("code") || "").replace(/\s/g, "");
     if (!/^\d{6}$/.test(code)) { setMsg({ ok: false, text: "Enter the 6-digit code from the new phone." }); return; }
     setBusy(true); setMsg(null);
-    const { error } = await createClient().auth.mfa.challengeAndVerify({ factorId: enrolling.id, code });
+    const r = await confirmAddDevice(enrolling.id, code);
     setBusy(false);
-    if (error) { setMsg({ ok: false, text: "That code didn't work. Check the phone's time and try the newest code." }); return; }
-    setEnrolling(null); setMsg({ ok: true, text: "Backup device added." }); load();
+    if (r.ok) setEnrolling(null);
+    done(r);
   }
 
   async function cancelAdd() {
-    if (enrolling) await createClient().auth.mfa.unenroll({ factorId: enrolling.id });
+    if (enrolling) await cancelAddDevice(enrolling.id);
     setEnrolling(null);
   }
 
-  async function remove(f: Factor) {
-    if (!factors || factors.length < 2) return;
-    if (!window.confirm(`Remove "${f.friendly_name ?? "this device"}"? It will no longer be able to sign in.`)) return;
+  async function remove(f: DeviceView) {
+    if (factors.length < 2) return;
+    if (!window.confirm(`Remove "${f.name}"? It will no longer be able to sign in.`)) return;
     setBusy(true); setMsg(null);
-    const { error } = await createClient().auth.mfa.unenroll({ factorId: f.id });
+    done(await removeDevice(f.id));
     setBusy(false);
-    if (error) { setMsg({ ok: false, text: error.message }); return; }
-    setMsg({ ok: true, text: "Device removed." }); load();
   }
 
   async function changePassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const fd = new FormData(form);
-    const pw = String(fd.get("password") || ""), again = String(fd.get("again") || "");
+    const current = String(fd.get("current") || ""), pw = String(fd.get("password") || ""), again = String(fd.get("again") || "");
     if (pw.length < 12) { setMsg({ ok: false, text: "Use at least 12 characters." }); return; }
-    if (pw !== again) { setMsg({ ok: false, text: "The two passwords don't match." }); return; }
+    if (pw !== again) { setMsg({ ok: false, text: "The two new passwords don't match." }); return; }
     setBusy(true); setMsg(null);
-    const { error } = await createClient().auth.updateUser({ password: pw });
+    const r = await changePasswordAction(current, pw);
     setBusy(false);
-    if (error) { setMsg({ ok: false, text: error.message }); return; }
-    form.reset(); setMsg({ ok: true, text: "Password changed." });
+    if (r.ok) form.reset();
+    setMsg({ ok: r.ok, text: r.message ?? "" });
   }
 
   const btn = "inline-flex min-h-10 items-center justify-center gap-2 rounded-[3px] bg-navy-900 px-4 text-[14px] font-semibold text-white hover:bg-navy-800 disabled:opacity-60";
@@ -88,12 +77,12 @@ export function SecuritySettings({ email }: { email: string }) {
 
       <Panel title="Two-factor devices">
         <p className="flex items-center gap-2 text-[14px] text-green-800"><ShieldCheck className="size-4" aria-hidden /> Two-factor authentication is on for {email}.</p>
-        {factors === null ? <p className="mt-4 text-[14px] text-ink/55"><Loader2 className="inline size-4 animate-spin" /> Loading…</p> : (
+        {(
           <ul className="mt-4 divide-y divide-line border border-line">
             {factors.map((f) => (
               <li key={f.id} className="flex items-center justify-between gap-3 px-4 py-3 text-[14px]">
                 <span className="flex items-center gap-3"><Smartphone className="size-4 text-steel-600" aria-hidden />
-                  <span><span className="font-medium text-navy-900">{f.friendly_name ?? "Authenticator app"}</span><br /><span className="text-[12px] text-ink/50">Added {new Date(f.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span></span>
+                  <span><span className="font-medium text-navy-900">{f.name}</span><br /><span className="text-[12px] text-ink/50">Added {new Date(f.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span></span>
                 </span>
                 {factors.length > 1
                   ? <button type="button" disabled={busy} onClick={() => remove(f)} className="inline-flex items-center gap-1 text-[13px] text-ink/60 hover:text-red-700"><Trash2 className="size-3.5" />Remove</button>
@@ -102,7 +91,7 @@ export function SecuritySettings({ email }: { email: string }) {
             ))}
           </ul>
         )}
-        {factors?.length === 1 && <p className="mt-3 text-[13px] text-amber-800">Add a backup phone. If this phone is lost, the backup is the only way back in without contacting your developer.</p>}
+        {factors.length === 1 && <p className="mt-3 text-[13px] text-amber-800">Add a backup phone. If this phone is lost, the backup is the only way back in without asking your developer to reset it.</p>}
 
         {enrolling ? (
           <form onSubmit={confirmAdd} className="mt-6 grid gap-3">
@@ -125,7 +114,8 @@ export function SecuritySettings({ email }: { email: string }) {
 
       <Panel title="Change password">
         <form onSubmit={changePassword} className="grid gap-4">
-          <div><label htmlFor="password" className="label">New password</label><input id="password" name="password" type="password" autoComplete="new-password" minLength={12} required className="field" /></div>
+          <div><label htmlFor="current" className="label">Current password</label><input id="current" name="current" type="password" autoComplete="current-password" required className="field" /></div>
+          <div><label htmlFor="password" className="label">New password (at least 12 characters)</label><input id="password" name="password" type="password" autoComplete="new-password" minLength={12} required className="field" /></div>
           <div><label htmlFor="again" className="label">Type it again</label><input id="again" name="again" type="password" autoComplete="new-password" minLength={12} required className="field" /></div>
           <button disabled={busy} className={btn}><KeyRound className="size-4" />Change password</button>
         </form>

@@ -2,19 +2,20 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Loader2, Upload as UploadIcon, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/browser";
-import { publicAssetUrl } from "@/lib/supabase/storage";
+import { publicAssetUrl } from "@/lib/assets";
 
 const ACCEPT = { image: "image/jpeg,image/png,image/webp,image/avif", file: "application/pdf,image/jpeg,image/png,image/webp" };
 
-/** Uploads to the public-assets bucket (admin-only write via storage RLS) and stores the path in a hidden input. */
+/** Uploads a photo/file to the server (admin only) and returns the stored path for a hidden input. */
 export async function uploadAsset(file: File, folder: string): Promise<string> {
   if (file.size > 10 * 1024 * 1024) throw new Error("Max file size is 10 MB");
-  const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const path = `${folder}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await createClient().storage.from("public-assets").upload(path, file, { contentType: file.type, upsert: false });
-  if (error) throw error;
-  return path;
+  const fd = new FormData();
+  fd.set("file", file);
+  fd.set("folder", folder);
+  const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json.path) throw new Error(json.error || "Upload failed");
+  return json.path as string;
 }
 
 export function UploadField({ name, kind, defaultValue, folder, label }: { name: string; kind: "image" | "file"; defaultValue?: string | null; folder: string; label: string }) {

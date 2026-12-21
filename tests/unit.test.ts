@@ -1,44 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
-import { computeTotals, formatINR } from "../src/lib/money.ts";
-import { verifyPaymentSignature, verifyWebhookSignature } from "../src/lib/razorpay.ts";
+import { base32Decode, base32Encode, hotp, verifyTotp } from "../src/lib/auth/totp.ts";
+import { hashPassword, verifyPassword } from "../src/lib/auth/password.ts";
+import { open, seal } from "../src/lib/auth/secretbox.ts";
 import { toCSV } from "../src/lib/admin/csv.ts";
-import { sniffFileType, slugify, enquirySchema, checkoutSchema } from "../src/lib/validation.ts";
-import { parseFields } from "../src/lib/admin/parse.ts";
+import { sniffFileType, slugify, enquirySchema } from "../src/lib/validation.ts";
+import { parseFields, storagePaths } from "../src/lib/admin/parse.ts";
 import { checkEmail, checkMobile } from "../src/lib/contact.ts";
-
-test("totals: GST per line, rounded; shipping = max per consignment", () => {
-  const t = computeTotals([
-    { unitPricePaise: 12345, quantity: 3, gstRate: 18, shippingPaise: 5000 },
-    { unitPricePaise: 999, quantity: 1, gstRate: 5, shippingPaise: 8000 },
-  ]);
-  assert.equal(t.subtotal, 37035 + 999);
-  assert.equal(t.tax, Math.round(37035 * 0.18) + Math.round(999 * 0.05));
-  assert.equal(t.shipping, 8000);
-  assert.equal(t.total, t.subtotal + t.tax + t.shipping);
-});
-test("totals: rejects bad price/quantity", () => {
-  assert.throws(() => computeTotals([{ unitPricePaise: 0, quantity: 1, gstRate: 18, shippingPaise: 0 }]));
-  assert.throws(() => computeTotals([{ unitPricePaise: 100, quantity: 1000, gstRate: 18, shippingPaise: 0 }]));
-  assert.throws(() => computeTotals([{ unitPricePaise: 10.5, quantity: 1, gstRate: 18, shippingPaise: 0 }]));
-});
-test("formatINR uses Indian grouping", () => assert.match(formatINR(12345678), /1,23,456\.78/));
-
-test("razorpay checkout signature verifies and rejects tampering", () => {
-  const secret = "test_secret";
-  const sig = createHmac("sha256", secret).update("order_A|pay_B").digest("hex");
-  assert.ok(verifyPaymentSignature({ orderId: "order_A", paymentId: "pay_B", signature: sig, secret }));
-  assert.ok(!verifyPaymentSignature({ orderId: "order_A", paymentId: "pay_C", signature: sig, secret }));
-  assert.ok(!verifyPaymentSignature({ orderId: "order_A", paymentId: "pay_B", signature: sig, secret: "wrong" }));
-  assert.ok(!verifyPaymentSignature({ orderId: "order_A", paymentId: "pay_B", signature: "short", secret }));
-});
-test("razorpay webhook signature uses the raw body", () => {
-  const body = '{"event":"payment.captured","payload":{}}';
-  const sig = createHmac("sha256", "wh").update(body).digest("hex");
-  assert.ok(verifyWebhookSignature(body, sig, "wh"));
-  assert.ok(!verifyWebhookSignature(body + " ", sig, "wh"));
-});
 
 test("CSV escapes quotes/newlines and neutralises formulas", () => {
   const csv = toCSV([{ a: '=HYPERLINK("x")', b: 'he said "hi"\nbye', c: null }], ["a", "b", "c"]);
@@ -63,15 +31,6 @@ test("enquiry schema: valid, honeypot, bad email", () => {
   assert.ok(!enquirySchema.safeParse({ ...base, email: "nope" }).success);
   assert.ok(!enquirySchema.safeParse({ ...base, message: "short" }).success);
 });
-test("checkout schema requires valid PIN and uuid items", () => {
-  const addr = { fullName: "A B", line1: "Plot 1", city: "Kolhapur", state: "Maharashtra", postalCode: "416122", phone: "+91 98765 43210" };
-  const good = { idempotencyKey: crypto.randomUUID(), customer: { fullName: "A B", email: "a@b.co", phone: "9876543210" }, billing: addr, shippingSameAsBilling: true, items: [{ productId: crypto.randomUUID(), quantity: 2 }] };
-  assert.ok(checkoutSchema.safeParse(good).success);
-  assert.ok(!checkoutSchema.safeParse({ ...good, billing: { ...addr, postalCode: "012345" } }).success);
-  assert.ok(!checkoutSchema.safeParse({ ...good, items: [] }).success);
-  assert.ok(!checkoutSchema.safeParse({ ...good, items: [{ productId: "x", quantity: 1 }] }).success);
-});
-
 test("admin parseFields: lists, specs, json, required, slug", () => {
   const fd = new FormData();
   fd.set("name", "X"); fd.set("slug", "good-slug"); fd.set("benefits", "a\n\n b \n"); fd.set("images", '[{"src":"p.webp","alt":"x"}]');
@@ -113,4 +72,45 @@ test("enquiry schema requires a valid mobile and tidies it", () => {
   assert.ok(!enquirySchema.safeParse({ ...base, phone: "" }).success);
   assert.ok(!enquirySchema.safeParse({ ...base, phone: "12345" }).success);
   assert.ok(!enquirySchema.safeParse({ ...base, email: "ravi@gmial.com" }).success);
+});
+
+// RFC 6238 appendix B test vectors (SHA-1, 8 digits) and RFC 4226 HOTP values (6 digits).
+const rfcSecret = Buffer.from("12345678901234567890");
+test("HOTP matches RFC 4226 test values", () => {
+  assert.deepEqual([0, 1, 2, 9].map((c) => hotp(rfcSecret, c)), ["755224", "287082", "359152", "520489"]);
+});
+test("TOTP matches RFC 6238 test vectors", () => {
+  assert.equal(hotp(rfcSecret, Math.floor(59 / 30), 8), "94287082");
+  assert.equal(hotp(rfcSecret, Math.floor(1111111109 / 30), 8), "07081804");
+  assert.equal(hotp(rfcSecret, Math.floor(2000000000 / 30), 8), "69279037");
+});
+test("TOTP verify: accepts ±1 step, refuses replay and wrong codes", () => {
+  const b32 = base32Encode(rfcSecret);
+  assert.deepEqual(base32Decode(b32), rfcSecret);
+  const now = 1_700_000_000_000, step = Math.floor(now / 30000);
+  assert.equal(verifyTotp(hotp(rfcSecret, step), b32, 0, now), step);
+  assert.equal(verifyTotp(hotp(rfcSecret, step - 1), b32, 0, now), step - 1);
+  assert.equal(verifyTotp(hotp(rfcSecret, step + 2), b32, 0, now), null);
+  assert.equal(verifyTotp(hotp(rfcSecret, step), b32, step, now), null, "same code twice is refused");
+  assert.equal(verifyTotp("12345", b32, 0, now), null);
+});
+test("passwords: scrypt hash verifies, wrong password fails, salts differ", async () => {
+  const a = await hashPassword("Correct horse battery"), b = await hashPassword("Correct horse battery");
+  assert.notEqual(a, b);
+  assert.ok(await verifyPassword("Correct horse battery", a));
+  assert.ok(!(await verifyPassword("correct horse battery", a)));
+  assert.ok(!(await verifyPassword("x", "not-a-hash")));
+});
+test("2FA secrets are encrypted and tamper-evident", () => {
+  process.env.APP_SECRET = "test-secret-test-secret-test-secret-123";
+  const sealed = seal("JBSWY3DPEHPK3PXP");
+  assert.ok(!sealed.includes("JBSWY3DPEHPK3PXP"));
+  assert.equal(open(sealed), "JBSWY3DPEHPK3PXP");
+  const parts = sealed.split("."); parts[3] = Buffer.from("tampered!!").toString("base64");
+  assert.throws(() => open(parts.join(".")));
+});
+test("storagePaths finds uploaded files but ignores the site's own images", () => {
+  const fields = [{ name: "images", label: "", type: "images" }, { name: "before_after", label: "", type: "beforeafter" }] as Parameters<typeof storagePaths>[0];
+  const row = { images: [{ src: "services/a.webp" }, { src: "/images/own.webp" }], before_after: { before: "services/b.jpg", after: "https://x.test/c.jpg" } };
+  assert.deepEqual(storagePaths(fields, row), ["services/a.webp", "services/b.jpg"]);
 });

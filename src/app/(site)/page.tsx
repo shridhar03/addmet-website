@@ -15,7 +15,7 @@ import { CatalogCard } from "@/components/shop/CatalogCard";
 import { ProcessScroll } from "@/components/hero/ProcessScroll";
 import { getCatalogProduct, toCatalog } from "@/content/catalog";
 import { about, gallery, selectionFactors } from "@/content/company";
-import { getIndustries, getProducts, getServices } from "@/lib/data/public";
+import { getIndustries, getServices } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
@@ -29,9 +29,7 @@ export const metadata = pageMetadata({
 const beforeAfterPair = getCatalogProduct("mechanical-surface-treatment")!.beforeAfter!;
 
 export default async function HomePage() {
-  const [services, industries, featured] = await Promise.all([
-    getServices(), getIndustries(), getProducts({ featured: true }).catch(() => []),
-  ]);
+  const [services, industries] = await Promise.all([getServices(), getIndustries()]);
   const catalog = toCatalog(services);
 
   return (
@@ -108,8 +106,7 @@ export default async function HomePage() {
             <ButtonLink href="/products" variant="outline-dark">View all products</ButtonLink>
           </div>
           <ul className="mt-12 grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-            {[...catalog.map((p) => ({ href: p.href, name: p.name, short: p.short, category: p.category.name, image: p.images[0]?.src, imageAlt: p.images[0]?.alt, tags: p.properties })),
-              ...featured.map((p) => ({ href: `/products/${p.slug}`, name: p.name, short: p.short_description, category: p.category?.name, image: p.image, imageAlt: p.imageAlt }))]
+            {[...catalog.map((p) => ({ href: p.href, name: p.name, short: p.short, category: p.category.name, image: p.images[0]?.src, imageAlt: p.images[0]?.alt, tags: p.properties }))]
               .slice(0, 6).map((p, i) => (
                 <li key={p.href}><Reveal delay={(i % 3) * 0.06} className="h-full"><CatalogCard p={p} /></Reveal></li>
               ))}

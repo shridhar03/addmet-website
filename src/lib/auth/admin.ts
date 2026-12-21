@@ -1,32 +1,30 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured } from "@/lib/env";
+import { isDbConfigured } from "@/lib/db/mysql";
+import { getSession, type Session } from "./session";
+
+export type AdminContext = { user: { id: string; email: string }; session: Session };
 
 /**
  * Server-side authorization for every admin page, action and route.
- * Middleware only redirects for UX; THIS is the security check.
+ * Middleware only redirects for convenience; THIS is the security check.
+ * Only a session that passed BOTH the password and the 6-digit code (aal 2) counts.
  */
-export async function getAdmin() {
-  if (!isSupabaseConfigured) return null;
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser(); // verifies JWT with Supabase Auth
-  if (!user) return null;
-  // is_admin() is true only for an admin whose session passed two-factor authentication (aal2).
-  const { data: isAdmin } = await supabase.rpc("is_admin");
-  if (!isAdmin) return null;
-  return { user, supabase };
+export async function getAdmin(): Promise<AdminContext | null> {
+  if (!isDbConfigured) return null;
+  const s = await getSession();
+  if (!s || s.aal !== 2) return null;
+  return { user: { id: s.admin_id, email: s.email }, session: s };
 }
 
-export async function requireAdmin() {
+export async function requireAdmin(): Promise<AdminContext> {
   const admin = await getAdmin();
-  // Not signed in, or signed in without the 2FA code: the login page picks up at the right step.
   if (!admin) redirect("/admin/login");
   return admin;
 }
 
 /** For server actions / route handlers: throw instead of redirect. */
-export async function assertAdmin() {
+export async function assertAdmin(): Promise<AdminContext> {
   const admin = await getAdmin();
   if (!admin) throw new Error("Unauthorized");
   return admin;

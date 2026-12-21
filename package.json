@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-strip-types tests/*.test.ts",
     "seed:generate": "npx --yes tsx scripts/generate-seed.ts",
-    "test:db": "bash tests/db/run.sh"
+    "test:db": "node --test --experimental-strip-types tests/db/*.test.ts",
+    "db:setup": "node --experimental-strip-types scripts/db-setup.ts",
+    "admin": "node --experimental-strip-types scripts/admin.ts"
   },
   "engines": {
     "node": ">=20.9"
@@ -22,12 +24,12 @@
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.120.0",
     "framer-motion": "^15.0.2",
     "gsap": "^3.15.1",
     "lucide-react": "^1.89.0",
+    "mysql2": "^3.27.0",
     "next": "^15.5.29",
+    "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
@@ -38,6 +40,7 @@
     "@eslint/eslintrc": "^3.3.7",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.11",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",

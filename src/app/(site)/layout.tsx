@@ -1,6 +1,5 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { CartProvider } from "@/components/shop/CartProvider";
 import { getContact, getServices } from "@/lib/data/public";
 import { localBusinessLd } from "@/lib/seo/localBusiness";
 import { toCatalog } from "@/content/catalog";
@@ -11,11 +10,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const nav = services.map((s) => ({ slug: s.slug, name: s.name.replace(/ \(Electroless Nickel\)/, "") }));
   const orgLd = localBusinessLd(contact, services);
   return (
-    <CartProvider>
+    <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, "\\u003c") }} />
       <Header treatments={nav} products={products} />
       <main id="main">{children}</main>
       <Footer products={products} contact={contact} />
-    </CartProvider>
+    </>
   );
 }

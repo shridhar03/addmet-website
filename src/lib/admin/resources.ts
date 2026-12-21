@@ -31,7 +31,7 @@ export const resources: Resource[] = [
         optionLabels: { "electroless-nickel": "Electroless nickel coatings", lubricious: "Lubricious & non-stick coatings", finishing: "Surface finishing treatments" } },
       { name: "sort_order", label: "Position in lists (lower comes first)", type: "number" },
       { name: "short", label: "Short summary (shown on cards)", type: "textarea", colSpan: 2 },
-      { name: "images", label: "Photos", type: "images", colSpan: 2, help: "The first photo is the main photo on cards and the product page. Drag order with the arrows." },
+      { name: "images", label: "Photos", type: "images", colSpan: 2, help: "The first photo is the main photo on cards and the product page. Change the order with the arrows." },
       { name: "before_after", label: "Before / after photos (optional)", type: "beforeafter", colSpan: 2, help: "Two photos of the same part from the same angle. Shown as a drag-to-compare slider." },
       { name: "overview", label: "Overview / process (one paragraph per line)", type: "list", colSpan: 2 },
       { name: "properties", label: "Key characteristics (one per line)", type: "list" },

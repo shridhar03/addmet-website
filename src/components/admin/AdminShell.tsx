@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Activity, ExternalLink, FileText, FolderTree, Images, Inbox, LayoutDashboard, LogOut, Menu, Package, ShieldCheck, ShoppingBag, Sparkles, X } from "lucide-react";
+import { Activity, ExternalLink, FileText, Images, Inbox, LayoutDashboard, LogOut, Menu, ShieldCheck, Sparkles, X } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { EnquiryAlerts } from "./EnquiryAlerts";
 
@@ -11,9 +11,6 @@ const nav = [
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
   { href: "/admin/content/services", label: "Services", icon: Sparkles },
   { href: "/admin/content/gallery", label: "Photo gallery", icon: Images },
-  { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
-  { href: "/admin/products", label: "Products", icon: Package },
-  { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/content", label: "Website content", icon: FileText },
   { href: "/admin/activity", label: "Activity log", icon: Activity },
   { href: "/admin/security", label: "Security & 2FA", icon: ShieldCheck },
@@ -46,7 +43,7 @@ export function AdminShell({ email, children }: { email: string; children: React
       <div className="border-t border-white/10 p-4 lg:pb-14 text-[13px] text-white/60">
         <a href="/" target="_blank" className="flex items-center gap-2 py-1.5 hover:text-white"><ExternalLink className="size-4" />View website</a>
         <p className="mt-2 truncate" title={email}>{email}</p>
-        <form action="/auth/signout?to=admin" method="post"><button className="mt-2 flex items-center gap-2 hover:text-white"><LogOut className="size-4" />Sign out</button></form>
+        <form action="/admin/signout" method="post"><button className="mt-2 flex items-center gap-2 hover:text-white"><LogOut className="size-4" />Sign out</button></form>
       </div>
     </div>
   );

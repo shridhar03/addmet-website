@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/admin";
 import { getResource } from "@/lib/admin/resources";
+import { getRow } from "@/lib/admin/rows";
 import { AdminHeader, LinkButton } from "@/components/admin/ui";
 import { ResourceForm } from "@/components/admin/ResourceForm";
 import { saveResource } from "../../../../actions";
@@ -11,12 +12,12 @@ export default async function ResourceEdit({ params }: { params: Promise<{ key: 
   const res = getResource(key);
   if (!res) notFound();
   const id = decodeURIComponent(rawId);
-  const { supabase } = await requireAdmin();
+  await requireAdmin();
   let value: Record<string, unknown> = {};
   if (id !== "new") {
-    const { data } = await supabase.from(res.table).select("*").eq(res.idField, id).maybeSingle();
-    if (!data) notFound();
-    value = data;
+    const row = await getRow(res, id);
+    if (!row) notFound();
+    value = row;
   }
   return (
     <>

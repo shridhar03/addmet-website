@@ -3,7 +3,6 @@ import { ProductBrowser, type BrowserItem } from "@/components/shop/ProductBrows
 import { ButtonLink } from "@/components/ui/Button";
 import { catalogCategories } from "@/content/catalog";
 import { getCatalog } from "@/lib/data/catalog";
-import { getProducts } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const metadata = pageMetadata({
@@ -22,9 +21,6 @@ export default async function ProductsPage() {
     image: p.images[0]?.src, imageAlt: p.images[0]?.alt, tags: p.properties,
     search: [p.name, p.short, ...p.properties, ...p.applications].join(" ").toLowerCase(),
   }));
-  // Products the admin has published (only when the online store is connected), shown without prices.
-  const extra = await getProducts({}).catch(() => []);
-  for (const p of extra) items.push({ href: `/products/${p.slug}`, name: p.name, short: p.short_description, category: p.category?.name, image: p.image, imageAlt: p.imageAlt, search: [p.name, p.short_description ?? ""].join(" ").toLowerCase() });
 
   return (
     <>

@@ -6,8 +6,8 @@
  * Wording has been lightly corrected for grammar only — no capability,
  * figure or claim has been added.
  *
- * This file is the fallback used when Supabase is not configured, and the
- * source of `supabase/seed.sql`. Once the database is live, the admin
+ * This file is the fallback used when the database is not configured, and the
+ * source of `db/seed.sql`. Once the database is live, the admin
  * dashboard is the place to edit content.
  */
 import { withBase } from "@/lib/basePath";

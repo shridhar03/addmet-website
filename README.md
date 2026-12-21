@@ -3,17 +3,17 @@
 Production website for **ADD MET Surface Technology**, Plot No. D-12, MIDC Shiroli, Kolhapur – 416122.
 
 - **Public site:** 19 pages, a 3D hero, a brand intro animation, six verified surface treatments, industries, applications, and contact/quote forms.
-- **E-commerce:** product catalogue with search, filters, variants and quote-only products, plus cart, checkout, Razorpay payments (verified on the server) and order history.
+- **Catalogue:** enquiry-only product pages for every service (no prices), with before/after sliders.
 - **Admin dashboard:** one super-admin. Covers the enquiry CRM with CSV export, products, categories, orders, website content, contact details, and an audit log.
 
 | Layer | Technology |
 |---|---|
 | Frontend | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, Framer Motion, GSAP, Three.js / React Three Fiber, Lucide |
-| Backend | Supabase (PostgreSQL, Auth, Storage, Row Level Security) |
-| Payments | Razorpay (Orders API + Checkout + webhooks) |
-| Hosting | Vercel |
+| Backend | Next.js server on Hostinger, MySQL, files on the Hostinger disk |
+| Admin login | Password (scrypt) + mandatory 2FA (authenticator app, TOTP) |
+| Hosting | Hostinger Node.js (www.addmetsurfacetechnolgy.com); static copy on GitHub Pages |
 
-> **Status:** code complete and tested locally (see *Verification*). It is **not yet connected** to a Supabase project, a Razorpay account, GitHub or Vercel; those need the owner's accounts. Follow `docs/DEPLOYMENT.md`.
+> Deployment, the admin account tools and the security model are in `docs/DEPLOYMENT.md`.
 
 ---
 
@@ -25,7 +25,7 @@ cp .env.example .env.local     # fill in values — see docs/DEPLOYMENT.md
 npm run dev                    # http://localhost:3000
 ```
 
-The site runs **without** Supabase. Treatment and industry pages fall back to the verified content in `src/content/`. Forms, the shop and the admin then show a clear "not configured" state instead of failing silently.
+The site runs **without** a database. Treatment and industry pages fall back to the verified content in `src/content/`. Forms, the shop and the admin then show a clear "not configured" state instead of failing silently.
 
 ## Scripts
 

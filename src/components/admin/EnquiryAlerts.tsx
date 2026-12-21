@@ -3,11 +3,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BellRing, BellOff, Inbox, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/browser";
+import { pollEnquiries } from "@/app/admin/actions";
 
 type NewEnquiry = { id: string; reference: string; full_name: string; company_name: string | null; interest: string | null; created_at: string };
-const COLS = "id,reference,full_name,company_name,interest,created_at";
-const POLL_MS = 45_000;
+const POLL_MS = 15_000;
 
 /** Short two-tone chime made in the browser, so there is no sound file to load. */
 function chime() {
@@ -28,24 +27,36 @@ function chime() {
 /**
  * Alerts the admin the moment a new enquiry arrives, while any admin page is open:
  * an on-screen card, a chime, a desktop notification (if allowed) and a count in the tab title.
- * Uses Supabase Realtime, with a regular check as a fallback in case the live connection drops.
+ * Checks the server every 15 seconds (and straight away when the tab comes back into view).
  */
 export function EnquiryAlerts({ onCount }: { onCount?: (n: number) => void }) {
   const router = useRouter();
   const [items, setItems] = useState<NewEnquiry[]>([]);
   const [perm, setPerm] = useState<NotificationPermission | "unsupported">("default");
   const seen = useRef(new Set<string>());
-  const since = useRef(new Date().toISOString());
+  const cursor = useRef<string | null>(null);
   const unread = useRef(0);
   const baseTitle = useRef("");
+
+  // Keeps "(2) New enquiry" in the tab title, even after Next.js swaps the title on navigation/refresh.
+  const applyTitle = useCallback(() => {
+    const clean = document.title.replace(/^\(\d+\) New enquiry · /, "");
+    baseTitle.current = clean;
+    const want = unread.current ? `(${unread.current}) New enquiry · ${clean}` : clean;
+    if (document.title !== want) document.title = want;
+  }, []);
+  useEffect(() => {
+    const obs = new MutationObserver(() => { if (unread.current) applyTitle(); });
+    obs.observe(document.head, { subtree: true, childList: true, characterData: true });
+    return () => obs.disconnect();
+  }, [applyTitle]);
 
   const announce = useCallback((e: NewEnquiry) => {
     if (seen.current.has(e.id)) return;
     seen.current.add(e.id);
-    if (e.created_at > since.current) since.current = e.created_at;
     setItems((r) => [e, ...r].slice(0, 4));
     unread.current += 1; onCount?.(unread.current);
-    document.title = `(${unread.current}) New enquiry · ${baseTitle.current}`;
+    applyTitle();
     chime();
     if ("Notification" in window && Notification.permission === "granted") {
       const n = new Notification(`New enquiry from ${e.full_name}`, {
@@ -55,26 +66,31 @@ export function EnquiryAlerts({ onCount }: { onCount?: (n: number) => void }) {
       n.onclick = () => { window.focus(); router.push(`/admin/enquiries/${e.id}`); n.close(); };
     }
     router.refresh(); // updates lists and dashboard counts on the open page
-  }, [onCount, router]);
+  }, [onCount, router, applyTitle]);
 
   useEffect(() => {
     baseTitle.current = document.title;
     setPerm("Notification" in window ? Notification.permission : "unsupported");
-    const supabase = createClient();
-    const channel = supabase
-      .channel("admin-enquiries")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "enquiries" }, (p) => announce(p.new as NewEnquiry))
-      .subscribe();
-    const poll = setInterval(async () => {
-      const { data } = await supabase.from("enquiries").select(COLS).gt("created_at", since.current).order("created_at");
-      (data as NewEnquiry[] | null)?.forEach(announce);
-    }, POLL_MS);
-    return () => { supabase.removeChannel(channel); clearInterval(poll); };
+    let stopped = false;
+    const check = async () => {
+      try {
+        const r = await pollEnquiries(cursor.current);
+        if (stopped) return;
+        const first = cursor.current === null;
+        cursor.current = r.cursor;
+        if (!first) r.items.forEach(announce);
+      } catch { /* offline or signed out: try again next time */ }
+    };
+    check();
+    const poll = setInterval(check, POLL_MS);
+    const onVisible = () => { if (document.visibilityState === "visible") check(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { stopped = true; clearInterval(poll); document.removeEventListener("visibilitychange", onVisible); };
   }, [announce]);
 
   const dismiss = (id: string) => setItems((r) => {
     const next = r.filter((x) => x.id !== id);
-    if (!next.length) { unread.current = 0; onCount?.(0); document.title = baseTitle.current; }
+    if (!next.length) { unread.current = 0; onCount?.(0); applyTitle(); }
     return next;
   });
 
