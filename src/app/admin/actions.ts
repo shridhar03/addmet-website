@@ -5,7 +5,8 @@ import { z } from "zod";
 import { assertAdmin } from "@/lib/auth/admin";
 import { logActivity } from "@/lib/audit";
 import { getResource } from "@/lib/admin/resources";
-import { FormError, parseFields } from "@/lib/admin/parse";
+import { FormError, parseFields, storagePaths } from "@/lib/admin/parse";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { slugify } from "@/lib/validation";
 
 export type ActionState = { ok: boolean; message: string; at?: number } | null;
@@ -20,6 +21,12 @@ function errMsg(e: unknown): string {
 }
 const revalidateAll = (paths: string[]) => paths.forEach((p) => revalidatePath(p, p === "/" ? "layout" : "page"));
 
+/** Deletes uploaded photos/files that a save or delete left unused, so storage doesn't fill up. Best effort. */
+async function removeUnused(supabase: SupabaseClient, before: string[], after: string[]) {
+  const gone = [...new Set(before)].filter((p) => !after.includes(p));
+  if (gone.length) await supabase.storage.from("public-assets").remove(gone).catch(() => undefined);
+}
+
 // ---------------- generic content resources ----------------
 export async function saveResource(key: string, id: string | null, _prev: ActionState, fd: FormData): Promise<ActionState> {
   const res = getResource(key);
@@ -28,8 +35,10 @@ export async function saveResource(key: string, id: string | null, _prev: Action
     const { supabase, user } = await assertAdmin();
     const row = parseFields(res.fields, fd);
     if (id) {
+      const { data: old } = await supabase.from(res.table).select("*").eq(res.idField, id).maybeSingle();
       const { error } = await supabase.from(res.table).update(row).eq(res.idField, id);
       if (error) throw error;
+      await removeUnused(supabase, storagePaths(res.fields, old), storagePaths(res.fields, row));
     } else {
       const { error } = await supabase.from(res.table).insert(row);
       if (error) throw error;
@@ -47,8 +56,10 @@ export async function deleteResource(key: string, id: string): Promise<ActionSta
   if (!res) return fail("Unknown resource");
   try {
     const { supabase, user } = await assertAdmin();
+    const { data: old } = await supabase.from(res.table).select("*").eq(res.idField, id).maybeSingle();
     const { error } = await supabase.from(res.table).delete().eq(res.idField, id);
     if (error) throw error;
+    await removeUnused(supabase, storagePaths(res.fields, old), []);
     await logActivity(supabase, user.id, "delete", res.table, id);
     revalidateAll(res.revalidate);
     revalidatePath(`/admin/content/${key}`);
@@ -201,8 +212,10 @@ export async function saveProduct(id: string | null, _prev: ActionState, fd: For
     await supabase.from("product_specifications").delete().eq("product_id", pid);
     if (specs.length) { const { error } = await supabase.from("product_specifications").insert(specs); if (error) throw error; }
 
-    // Images: replace set (files already uploaded to storage by the browser)
+    // Images: replace set (files already uploaded to storage by the browser); delete photos that were removed.
     const paths = fd.getAll("image.path").map(String), alts = fd.getAll("image.alt").map(String);
+    const { data: oldImgs } = await supabase.from("product_images").select("storage_path").eq("product_id", pid);
+    await removeUnused(supabase, (oldImgs ?? []).map((x) => x.storage_path).filter((p) => p && !p.startsWith("/")), paths);
     const imgs = paths.map((p, i) => ({ product_id: pid, storage_path: p, alt: (alts[i] ?? "").trim(), sort_order: i })).filter((x) => x.storage_path);
     await supabase.from("product_images").delete().eq("product_id", pid);
     if (imgs.length) { const { error } = await supabase.from("product_images").insert(imgs); if (error) throw error; }
@@ -249,8 +262,10 @@ export async function deleteProduct(id: string): Promise<ActionState> {
       revalidatePath("/products");
       return ok("Product has orders, so it was archived instead of deleted");
     }
+    const { data: oldImgs } = await supabase.from("product_images").select("storage_path").eq("product_id", id);
     const { error } = await supabase.from("products").delete().eq("id", id);
     if (error) throw error;
+    await removeUnused(supabase, (oldImgs ?? []).map((x) => x.storage_path).filter((p) => p && !p.startsWith("/")), []);
     await logActivity(supabase, user.id, "delete", "products", id);
     revalidatePath("/admin/products");
     revalidatePath("/products");

@@ -26,18 +26,29 @@ type ServiceRow = {
   slug: string; name: string; short: string | null; overview: string[]; properties: string[]; benefits: string[];
   applications: string[]; specs: { label: string; value: string }[]; industry_slugs: string[];
   images: { src: string; alt: string }[]; sort_order: number;
+  category_slug: string | null;
+  before_after: { before: string; after: string; alt?: string; caption?: string; illustration?: boolean } | null;
 };
+const asset = (p: string) => publicAssetUrl(p) ?? p;
 const toTreatment = (r: ServiceRow): Treatment => ({
   slug: r.slug, name: r.name, short: r.short ?? "", overview: r.overview, properties: r.properties,
   benefits: r.benefits, applications: r.applications, specs: r.specs, industries: r.industry_slugs,
-  images: r.images.map((i) => ({ ...i, src: publicAssetUrl(i.src) ?? i.src })), sortOrder: r.sort_order,
+  images: r.images.map((i) => ({ ...i, src: asset(i.src) })), sortOrder: r.sort_order,
+  category: r.category_slug ?? undefined,
+  beforeAfter: r.before_after?.before && r.before_after?.after
+    ? { ...r.before_after, before: asset(r.before_after.before), after: asset(r.before_after.after), alt: r.before_after.alt || r.name }
+    : undefined,
 });
 
 export const getServices = cache(async (): Promise<Treatment[]> => {
   const c = db();
   if (!c) return verifiedTreatments;
   const { data, error } = await c.from("services").select("*").order("sort_order");
-  if (error) throw error;
+  if (error) {
+    // Never take the whole site down because the database is unreachable: show the verified content.
+    console.error("getServices failed, using built-in content", error.message);
+    return verifiedTreatments;
+  }
   return (data as ServiceRow[]).map(toTreatment);
 });
 

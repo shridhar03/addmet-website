@@ -1,9 +1,10 @@
 /**
  * Generates supabase/seed.sql from the verified content in src/content.
- * Run: npm run seed:generate
+ * Run: npm run seed:generate (uses tsx so the @/ path alias resolves)
  */
 import { writeFileSync } from "node:fs";
 import { treatments } from "../src/content/treatments.ts";
+import { categoryOf } from "../src/content/catalog.ts";
 import { company, industries, about, selectionFactors } from "../src/content/company.ts";
 
 const q = (s: string | null | undefined) => (s == null ? "null" : `'${String(s).replace(/'/g, "''")}'`);
@@ -17,8 +18,8 @@ const out: string[] = [
 ];
 for (const t of treatments) {
   const cat = t.slug === "mechanical-surface-treatment" || t.slug === "stainless-steel-passivation" ? "surface-preparation" : "coatings";
-  out.push(`insert into public.services (category_id, slug, name, short, overview, properties, benefits, applications, specs, industry_slugs, images, status, is_verified, sort_order)
-values ((select id from public.service_categories where slug='${cat}'), ${q(t.slug)}, ${q(t.name)}, ${q(t.short)}, ${arr(t.overview)}, ${arr(t.properties)}, ${arr(t.benefits)}, ${arr(t.applications)}, ${json(t.specs)}, ${arr(t.industries)}, ${json(t.images)}, 'published', true, ${t.sortOrder})
+  out.push(`insert into public.services (category_id, slug, name, short, overview, properties, benefits, applications, specs, industry_slugs, images, category_slug, before_after, status, is_verified, sort_order)
+values ((select id from public.service_categories where slug='${cat}'), ${q(t.slug)}, ${q(t.name)}, ${q(t.short)}, ${arr(t.overview)}, ${arr(t.properties)}, ${arr(t.benefits)}, ${arr(t.applications)}, ${json(t.specs)}, ${arr(t.industries)}, ${json(t.images)}, ${q(categoryOf[t.slug] ?? null)}, ${t.beforeAfter ? json(t.beforeAfter) : "null"}, 'published', true, ${t.sortOrder})
 on conflict (slug) do nothing;`);
 }
 industries.forEach((i, n) =>

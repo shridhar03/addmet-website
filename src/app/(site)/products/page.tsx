@@ -1,7 +1,8 @@
 import { PageHeader } from "@/components/ui/Section";
 import { ProductBrowser, type BrowserItem } from "@/components/shop/ProductBrowser";
 import { ButtonLink } from "@/components/ui/Button";
-import { catalog, catalogCategories } from "@/content/catalog";
+import { catalogCategories } from "@/content/catalog";
+import { getCatalog } from "@/lib/data/catalog";
 import { getProducts } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 
@@ -11,7 +12,10 @@ export const metadata = pageMetadata({
   path: "/products",
 });
 
+export const revalidate = 300;
+
 export default async function ProductsPage() {
+  const catalog = await getCatalog();
   // Every product, with the text search runs against; filtering by ?category / ?q happens in the browser.
   const items: BrowserItem[] = catalog.map((p) => ({
     href: p.href, name: p.name, short: p.short, category: p.category.name, categorySlug: p.category.slug,

@@ -18,7 +18,7 @@ npm run dev
 
 | Variable | Where it comes from | Exposed to browser? |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Your domain, e.g. `https://www.addmet.in` | yes (harmless) |
+| `NEXT_PUBLIC_SITE_URL` | Your domain, e.g. `https://www.addmetsurfacetechnolgy.com` | yes (harmless) |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API | yes (public by design) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API → `anon` key | yes (public by design; protected by RLS) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API → `service_role` | **NO — server only** |
@@ -43,8 +43,8 @@ Never commit `.env.local`; `.gitignore` already excludes it.
      ```
    - **Dashboard:** SQL Editor → paste and run each file in `supabase/migrations/` in name order, then `supabase/seed.sql`.
 3. **Auth settings** (Authentication → URL Configuration):
-   - Site URL: `https://www.addmet.in`
-   - Redirect URLs: `https://www.addmet.in/auth/callback`, plus `http://localhost:3000/auth/callback` for development.
+   - Site URL: `https://www.addmetsurfacetechnolgy.com`
+   - Redirect URLs: `https://www.addmetsurfacetechnolgy.com/auth/callback`, plus `http://localhost:3000/auth/callback` for development.
    - Authentication → Providers → Email: keep enabled with **Confirm email** on. Customers sign in by email link to see their order history.
    - Set the minimum password length to **12**.
    - For reliable delivery, configure custom SMTP (Authentication → Emails) with a domain mailbox. The built-in sender is rate-limited.
@@ -59,7 +59,11 @@ There is exactly one super-admin. No credentials are stored in code.
    insert into public.admin_users (user_id)
    select id from auth.users where email = 'admin@your-domain.in';
    ```
-3. Sign in at `/admin/login`.
+3. Sign in at `/admin/login`. The first sign-in asks you to scan a QR code with an authenticator app
+   (Google Authenticator, Microsoft Authenticator or Authy). Every later sign-in needs the 6-digit code.
+4. In the admin panel open **Security & 2FA** and add a second phone as a backup device.
+
+If every 2FA phone is lost, a developer can reset it in Supabase → Authentication → Users → (admin) → remove the MFA factor; the next sign-in sets it up again.
 
 A unique index blocks a second super-admin. To transfer the role, `delete from public.admin_users;` and insert the new user.
 
@@ -85,7 +89,7 @@ Setup:
 1. Razorpay Dashboard → **Test mode** → Settings → API Keys → generate. Put the values in `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`.
 2. Settings → **Payment capture → Automatic**. Verification accepts `authorized` payments only with auto-capture on; the webhook then confirms the capture.
 3. Settings → Webhooks → Add:
-   - URL: `https://www.addmet.in/api/webhooks/razorpay`
+   - URL: `https://www.addmetsurfacetechnolgy.com/api/webhooks/razorpay`
    - Secret: a random string → `RAZORPAY_WEBHOOK_SECRET`
    - Events: `payment.captured`, `payment.failed`, `order.paid`
 4. Set `PAYMENTS_ENABLED=true` in the environment where you are testing.
@@ -102,11 +106,24 @@ git push -u origin main
 
 Use a **private** repository. Suggested branch protection on `main`: require a pull request and a passing Vercel preview.
 
-## 8. Vercel deployment (ADD MET's Vercel account)
+## 8. Hostinger deployment (current host)
+
+The site runs as a **Node.js website** on Hostinger Premium, domain **www.addmetsurfacetechnolgy.com**
+(the registered spelling, without the second "o"). The admin panel, enquiry API and live enquiry alerts
+need this server build; the GitHub Pages copy is static and has none of them.
+
+- Build command `npm run build`, start command `npm start`, Node 20+.
+- Environment variables (hPanel → Websites → Node.js → Environment variables): everything in section 2, with
+  `NEXT_PUBLIC_SITE_URL=https://www.addmetsurfacetechnolgy.com`. `NEXT_PUBLIC_*` values are baked in at build
+  time, so redeploy after changing them.
+- In Supabase → Authentication → URL Configuration set the Site URL and redirect URL to this domain.
+- Live enquiry alerts use Supabase Realtime; the last migration adds `enquiries` to the realtime publication.
+
+## 8b. Vercel deployment (alternative)
 
 1. Vercel → Add New → Project → import the GitHub repository. The framework is detected as Next.js.
 2. Settings → Environment Variables: add every variable from step 2.
-   - **Production:** live keys (when ready) and `NEXT_PUBLIC_SITE_URL=https://www.addmet.in`.
+   - **Production:** live keys (when ready) and `NEXT_PUBLIC_SITE_URL=https://www.addmetsurfacetechnolgy.com`.
    - **Preview:** Razorpay **test** keys. Use a separate Supabase project if you want to keep test data apart.
 3. Deploy. From then on, every push to `main` deploys to production and every pull request gets a preview URL.
 4. Settings → Functions: keep the default **Node.js** runtime; the payment routes need Node crypto.
@@ -117,7 +134,7 @@ Use a **private** repository. Suggested branch protection on `main`: require a p
 2. At the domain registrar, create the DNS records Vercel shows: an **A** record for the apex domain and a **CNAME** for `www`.
 3. Choose `www.addmet.in` as primary (the apex redirects to it). HTTPS is issued automatically.
 4. Update `NEXT_PUBLIC_SITE_URL`, the Supabase Site URL and redirect URLs, and the Razorpay webhook URL to the final domain, then redeploy.
-5. Submit `https://www.addmet.in/sitemap.xml` in Google Search Console.
+5. Submit `https://www.addmetsurfacetechnolgy.com/sitemap.xml` in Google Search Console.
 
 ## 10. Production testing checklist
 

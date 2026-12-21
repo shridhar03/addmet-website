@@ -3,11 +3,11 @@ import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/components/shop/CartProvider";
 import { getContact, getServices } from "@/lib/data/public";
 import { localBusinessLd } from "@/lib/seo/localBusiness";
-import { catalog } from "@/content/catalog";
+import { toCatalog } from "@/content/catalog";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [services, contact] = await Promise.all([getServices(), getContact()]);
-  const products = catalog.map((p) => ({ slug: p.slug, name: p.name.replace(/ \(Electroless Nickel\)/, "") }));
+  const products = toCatalog(services).map((p) => ({ slug: p.slug, name: p.name.replace(/ \(Electroless Nickel\)/, "") }));
   const nav = services.map((s) => ({ slug: s.slug, name: s.name.replace(/ \(Electroless Nickel\)/, "") }));
   const orgLd = localBusinessLd(contact, services);
   return (

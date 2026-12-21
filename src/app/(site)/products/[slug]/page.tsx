@@ -8,7 +8,8 @@ import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/motion/Reveal";
 import { AnimatedText } from "@/components/motion/TextFx";
-import { catalog, getCatalogProduct } from "@/content/catalog";
+import { catalog as builtInCatalog } from "@/content/catalog";
+import { getCatalog, getCatalogItem } from "@/lib/data/catalog";
 import { company } from "@/content/company";
 import { getProduct } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -16,7 +17,11 @@ import { absUrl, siteUrl } from "@/lib/env";
 import { treatmentSeo } from "@/content/seo";
 
 export const revalidate = 300;
-export const generateStaticParams = () => catalog.map((p) => ({ slug: p.slug }));
+// Built at deploy time from the catalogue; services added later in the admin panel render on first visit.
+export const generateStaticParams = async () => {
+  const list = await getCatalog().catch(() => builtInCatalog);
+  return list.map((p) => ({ slug: p.slug }));
+};
 
 type View = {
   slug: string; name: string; short: string; category: string | null; images: { src: string; alt: string }[];
@@ -26,7 +31,7 @@ type View = {
 };
 
 async function load(slug: string): Promise<View | null> {
-  const c = getCatalogProduct(slug);
+  const c = await getCatalogItem(slug);
   if (c) {
     return {
       slug: c.slug, name: c.name, short: c.short, category: c.category.name, images: c.images, properties: c.properties,
@@ -61,6 +66,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const p = await load((await params).slug);
   if (!p) notFound();
+  const catalog = await getCatalog();
   const related = catalog.filter((x) => x.slug !== p.slug).slice(0, 3);
   const wa = `https://wa.me/${company.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello ADD MET, I would like details about ${p.name}.`)}`;
   const ld = {

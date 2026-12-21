@@ -13,7 +13,7 @@ import { CountUp } from "@/components/motion/CountUp";
 import { Parallax } from "@/components/motion/Parallax";
 import { CatalogCard } from "@/components/shop/CatalogCard";
 import { ProcessScroll } from "@/components/hero/ProcessScroll";
-import { catalog, getCatalogProduct } from "@/content/catalog";
+import { getCatalogProduct, toCatalog } from "@/content/catalog";
 import { about, gallery, selectionFactors } from "@/content/company";
 import { getIndustries, getProducts, getServices } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -32,6 +32,7 @@ export default async function HomePage() {
   const [services, industries, featured] = await Promise.all([
     getServices(), getIndustries(), getProducts({ featured: true }).catch(() => []),
   ]);
+  const catalog = toCatalog(services);
 
   return (
     <>

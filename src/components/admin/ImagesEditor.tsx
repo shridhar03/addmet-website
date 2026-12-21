@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Loader2, Trash2, Upload } from "lucide-react";
 import { uploadAsset } from "./Upload";
 import { publicAssetUrl } from "@/lib/supabase/storage";
 
-export function ImagesEditor({ initial, folder }: { initial: { path: string; alt: string }[]; folder: string }) {
+export function ImagesEditor({ initial, folder, prefix = "image", hint = "First image is the main image. Remember to save the product." }: { initial: { path: string; alt: string }[]; folder: string; prefix?: string; hint?: string }) {
   const [imgs, setImgs] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -15,9 +15,9 @@ export function ImagesEditor({ initial, folder }: { initial: { path: string; alt
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {imgs.map((img, i) => (
           <li key={img.path} className="border border-line bg-white p-2">
-            <input type="hidden" name="image.path" value={img.path} />
+            <input type="hidden" name={`${prefix}.path`} value={img.path} />
             <div className="relative aspect-square bg-mist"><Image src={publicAssetUrl(img.path)!} alt="" fill sizes="160px" className="object-contain" /></div>
-            <input name="image.alt" defaultValue={img.alt} placeholder="Alt text" aria-label="Image alt text" className="field mt-2 py-1.5 text-[13px]" />
+            <input name={`${prefix}.alt`} defaultValue={img.alt} placeholder="Alt text" aria-label="Image alt text" className="field mt-2 py-1.5 text-[13px]" />
             <div className="mt-2 flex justify-between">
               <span className="flex gap-1">
                 <button type="button" aria-label="Move left" onClick={() => move(i, -1)} className="grid size-8 place-items-center hover:bg-mist"><ArrowLeft className="size-3.5" /></button>
@@ -38,7 +38,7 @@ export function ImagesEditor({ initial, folder }: { initial: { path: string; alt
         }} />
       </label>
       {err && <p className="mt-1 text-[13px] text-red-700">{err}</p>}
-      <p className="mt-1 text-[12px] text-ink/50">First image is the main image. Remember to save the product.</p>
+      <p className="mt-1 text-[12px] text-ink/50">{hint} Removed photos are deleted when you save.</p>
     </div>
   );
 }

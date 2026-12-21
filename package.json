@@ -10,7 +10,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-strip-types tests/*.test.ts",
-    "seed:generate": "node --experimental-strip-types scripts/generate-seed.ts",
+    "seed:generate": "npx --yes tsx scripts/generate-seed.ts",
     "test:db": "bash tests/db/run.sh"
   },
   "engines": {

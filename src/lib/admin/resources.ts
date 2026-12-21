@@ -2,9 +2,13 @@
  * Declarative config for the generic content editor. Only tables listed here
  * can be edited through the generic actions (whitelist).
  */
-export type FieldType = "text" | "textarea" | "list" | "number" | "select" | "boolean" | "date" | "file" | "image" | "specs" | "json";
+export type FieldType = "text" | "textarea" | "list" | "number" | "select" | "boolean" | "date" | "file" | "image" | "images" | "beforeafter" | "specs" | "json";
 export type Field = {
   name: string; label: string; type: FieldType; required?: boolean; options?: string[]; help?: string; colSpan?: 2;
+  /** Display names for select options (value -> label). */
+  optionLabels?: Record<string, string>;
+  /** Value used when creating a new row. */
+  default?: unknown;
 };
 export type Resource = {
   key: string; table: string; label: string; singular: string; idField: "id" | "key";
@@ -12,27 +16,31 @@ export type Resource = {
 };
 
 const status: Field = { name: "status", label: "Status", type: "select", options: ["draft", "published", "archived"], required: true };
+const statusPublished: Field = { ...status, default: "published", help: "Draft and archived services are hidden from the website." };
 
 export const resources: Resource[] = [
   {
-    key: "services", table: "services", label: "Surface treatments", singular: "treatment", idField: "id", orderBy: "sort_order",
-    description: "Only treatments marked Verified AND Published are visible on the website.",
-    revalidate: ["/", "/surface-treatments", "/industries", "/applications", "/technology"],
+    key: "services", table: "services", label: "Services", singular: "service", idField: "id", orderBy: "sort_order",
+    description: "Your coatings and treatments. Each published service gets a product page, a treatment page and a menu entry on the website. Changes show on the site within a few seconds.",
+    revalidate: ["/", "/products", "/surface-treatments", "/industries", "/applications", "/technology"],
     columns: ["name", "status", "is_verified", "sort_order"],
     fields: [
-      { name: "name", label: "Name", type: "text", required: true },
-      { name: "slug", label: "URL slug", type: "text", required: true, help: "lowercase-with-dashes" },
-      { name: "short", label: "Short summary", type: "textarea", colSpan: 2 },
+      { name: "name", label: "Service name", type: "text", required: true },
+      { name: "slug", label: "Web address", type: "text", required: true, help: "lowercase-with-dashes, e.g. hard-chrome-plating → /products/hard-chrome-plating" },
+      { name: "category_slug", label: "Catalogue group", type: "select", options: ["electroless-nickel", "lubricious", "finishing"], default: "electroless-nickel",
+        optionLabels: { "electroless-nickel": "Electroless nickel coatings", lubricious: "Lubricious & non-stick coatings", finishing: "Surface finishing treatments" } },
+      { name: "sort_order", label: "Position in lists (lower comes first)", type: "number" },
+      { name: "short", label: "Short summary (shown on cards)", type: "textarea", colSpan: 2 },
+      { name: "images", label: "Photos", type: "images", colSpan: 2, help: "The first photo is the main photo on cards and the product page. Drag order with the arrows." },
+      { name: "before_after", label: "Before / after photos (optional)", type: "beforeafter", colSpan: 2, help: "Two photos of the same part from the same angle. Shown as a drag-to-compare slider." },
       { name: "overview", label: "Overview / process (one paragraph per line)", type: "list", colSpan: 2 },
       { name: "properties", label: "Key characteristics (one per line)", type: "list" },
       { name: "benefits", label: "Benefits (one per line)", type: "list" },
       { name: "applications", label: "Applications (one per line)", type: "list" },
-      { name: "industry_slugs", label: "Related industry slugs (one per line)", type: "list" },
+      { name: "industry_slugs", label: "Related industries (one slug per line)", type: "list", help: "e.g. automobile, plastic-moulding, pharmaceutical" },
       { name: "specs", label: "Specifications", type: "specs", colSpan: 2 },
-      { name: "images", label: "Images (JSON: [{\"src\":\"path\",\"alt\":\"…\"}])", type: "json", colSpan: 2 },
-      status,
-      { name: "is_verified", label: "Verified by ADD MET", type: "boolean" },
-      { name: "sort_order", label: "Sort order", type: "number" },
+      statusPublished,
+      { name: "is_verified", label: "Content checked by ADD MET (required to show on the website)", type: "boolean", default: true },
     ],
   },
   {
