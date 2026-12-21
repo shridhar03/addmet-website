@@ -8,6 +8,7 @@ import { isStaticExport } from "@/lib/basePath";
 import { buildEnquiryText, CONSENT_VERSION, MATERIALS, PURPOSES } from "@/lib/enquiryMessage";
 import { checkEmail, checkMobile } from "@/lib/contact";
 import { WhatsAppPreview } from "./WhatsAppPreview";
+import { buildLogBody, ENQUIRY_LOG_URL, logEnquiry, makeReference } from "@/lib/enquiryLog";
 
 type Errors = Partial<Record<string, string>>;
 
@@ -23,7 +24,9 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
   const [message, setMessage] = useState("");
   const [reference, setReference] = useState("");
   const [fileName, setFileName] = useState("");
-  const [fallback, setFallback] = useState<{ mail: string; wa: string; text: string } | null>(null);
+  const [fallback, setFallback] = useState<{ mail: string; wa: string; text: string; logWa?: URLSearchParams; logMail?: URLSearchParams } | null>(null);
+  // One reference per enquiry, kept if they go back and edit, so the sheet row is updated, not duplicated.
+  const staticRef = useRef("");
   const [waAfter, setWaAfter] = useState("");
   const startedAt = useRef(0);
   useEffect(() => { startedAt.current = Date.now(); }, []);
@@ -80,8 +83,14 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
 
     // Static site (GitHub Pages): nothing to save to, so show the WhatsApp message for a final check, then send it there.
     if (isStaticExport) {
-      const t = buildEnquiryText(get, type);
-      setFallback({ mail: t.mail, wa: t.whatsapp, text: t.body });
+      // When the Google Sheet log is switched on, the message carries a reference that matches the sheet row.
+      if (ENQUIRY_LOG_URL && !staticRef.current) staticRef.current = makeReference();
+      const ref = staticRef.current || undefined;
+      const t = buildEnquiryText(get, type, ref);
+      setFallback({
+        mail: t.mail, wa: t.whatsapp, text: t.body,
+        ...(ref ? { logWa: buildLogBody(get, ref, "WhatsApp"), logMail: buildLogBody(get, ref, "Email") } : {}),
+      });
       window.scrollTo({ top: Math.max(0, form.getBoundingClientRect().top + window.scrollY - 100), behavior: "smooth" });
       return;
     }
@@ -141,11 +150,11 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
         <p className="mt-3 text-ink/85">Check the message below. Press <strong>Send on WhatsApp</strong> and it opens already typed, ready for you to send.</p>
         <div className="mt-6 max-w-xl"><WhatsAppPreview text={fallback.text} /></div>
         <div className="mt-6 flex flex-wrap gap-3">
-          <a href={fallback.wa} target="_blank" rel="noopener" className="venom group relative isolate inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full bg-gold-400 px-6 py-3 text-[14px] font-semibold text-navy-900 [--venom:var(--color-navy-900)] [--venom-ink:#fff]">
+          <a href={fallback.wa} target="_blank" rel="noopener" onClick={() => fallback.logWa && logEnquiry(fallback.logWa)} className="venom group relative isolate inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full bg-gold-400 px-6 py-3 text-[14px] font-semibold text-navy-900 [--venom:var(--color-navy-900)] [--venom-ink:#fff]">
             <span aria-hidden className="venom__goo"><span /><span /><span /><span /><span /></span>
             <span className="relative inline-flex items-center gap-2"><MessageCircle aria-hidden className="size-4" /> Send on WhatsApp</span>
           </a>
-          <a href={fallback.mail} className="venom group relative isolate inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full border border-ink/25 px-6 py-3 text-[14px] font-semibold text-ink [--venom:var(--color-navy-900)] [--venom-ink:#fff]">
+          <a href={fallback.mail} onClick={() => fallback.logMail && logEnquiry(fallback.logMail)} className="venom group relative isolate inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full border border-ink/25 px-6 py-3 text-[14px] font-semibold text-ink [--venom:var(--color-navy-900)] [--venom-ink:#fff]">
             <span aria-hidden className="venom__goo"><span /><span /><span /><span /><span /></span>
             <span className="relative inline-flex items-center gap-2"><Mail aria-hidden className="size-4" /> Send by email instead</span>
           </a>
@@ -227,7 +236,11 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
           <input type="checkbox" name="consent" value="yes" className="mt-1 size-[18px] shrink-0 accent-navy-900" {...aria("consent")} />
           <span>
             I agree that ADD MET Surface Technology may use my name, contact details and requirement only to reply to this enquiry and send a quotation.
-            {isStaticExport ? " The enquiry is sent through WhatsApp (or email if I choose)." : " A copy may also be sent through WhatsApp if I choose."}{" "}
+            {isStaticExport
+              ? ENQUIRY_LOG_URL
+                ? " The enquiry is sent through WhatsApp (or email if I choose), a copy is kept in ADD MET's enquiry register, and I will get an email confirming it."
+                : " The enquiry is sent through WhatsApp (or email if I choose)."
+              : " A copy may also be sent through WhatsApp if I choose."}{" "}
             I can withdraw consent or ask for my data to be deleted at any time by writing to <a href={`mailto:${company.email}`} className="underline">{company.email}</a>. See the <Link href="/privacy-policy" className="underline">privacy notice</Link>.
           </span>
         </label>
