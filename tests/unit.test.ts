@@ -6,6 +6,7 @@ import { verifyPaymentSignature, verifyWebhookSignature } from "../src/lib/razor
 import { toCSV } from "../src/lib/admin/csv.ts";
 import { sniffFileType, slugify, enquirySchema, checkoutSchema } from "../src/lib/validation.ts";
 import { parseFields } from "../src/lib/admin/parse.ts";
+import { checkEmail, checkMobile } from "../src/lib/contact.ts";
 
 test("totals: GST per line, rounded; shipping = max per consignment", () => {
   const t = computeTotals([
@@ -54,7 +55,7 @@ test("file sniffing checks real magic bytes", () => {
 test("slugify", () => assert.equal(slugify("  Nickel–PTFE Coating (Grade A) "), "nickel-ptfe-coating-grade-a"));
 
 test("enquiry schema: valid, honeypot, bad email", () => {
-  const base = { fullName: "Asha Patil", email: "ASHA@Example.com", message: "Need ENP on 200 brass pins", consent: "yes" };
+  const base = { fullName: "Asha Patil", email: "ASHA@Example.com", phone: "9876543210", message: "Need ENP on 200 brass pins", consent: "yes" };
   assert.ok(!enquirySchema.safeParse({ ...base, consent: "" }).success, "consent is required");
   const ok = enquirySchema.safeParse(base);
   assert.ok(ok.success && ok.data.email === "asha@example.com");
@@ -87,4 +88,29 @@ test("admin parseFields: lists, specs, json, required, slug", () => {
   const bad = new FormData(); bad.set("slug", "Bad Slug");
   assert.throws(() => parseFields([{ name: "slug", label: "Slug", type: "text" }], bad), /Slug/);
   assert.throws(() => parseFields([{ name: "name", label: "Name", type: "text", required: true }], new FormData()), /required/);
+});
+
+test("email check: real formats pass, broken ones and typos fail", () => {
+  for (const ok of ["a@b.co", "Ravi.Kumar+quotes@Company.CO.IN", "o'neil@mail.example.org"]) assert.ok(checkEmail(ok).ok, ok);
+  assert.deepEqual(checkEmail(" Ravi@Gmail.COM "), { ok: true, value: "ravi@gmail.com" });
+  for (const bad of ["", "nope", "a@b", "a@b.c", "a..b@c.com", ".a@c.com", "a.@c.com", "a@-c.com", "a@c..com", "a b@c.com", "a@c.com.", "a@c.123"]) assert.ok(!checkEmail(bad).ok, bad);
+  const typo = checkEmail("ravi@gmial.com");
+  assert.ok(!typo.ok && typo.error.includes("ravi@gmail.com"));
+});
+
+test("mobile check: Indian 10-digit with optional +91/0, or + country code", () => {
+  for (const [input, want] of [["9876543210", "+91 98765 43210"], ["+91 98765 43210", "+91 98765 43210"], ["+91-98765-43210", "+91 98765 43210"],
+    ["919876543210", "+91 98765 43210"], ["09876543210", "+91 98765 43210"], ["(+91) 6123 456 789", "+91 61234 56789"], ["+44 7911 123456", "+447911123456"]]) {
+    assert.deepEqual(checkMobile(input), { ok: true, value: want }, input);
+  }
+  for (const bad of ["", "12345", "98765432", "5876543210", "98765432101", "+91 5876543210", "9999999999", "98765abc10", "+1 23", "0"]) assert.ok(!checkMobile(bad).ok, bad);
+});
+
+test("enquiry schema requires a valid mobile and tidies it", () => {
+  const base = { fullName: "Ravi Kumar", email: "ravi@example.com", phone: "98765 43210", message: "Need ENP on 200 brackets", consent: "yes" };
+  const r = enquirySchema.safeParse(base);
+  assert.ok(r.success && r.data.phone === "+91 98765 43210");
+  assert.ok(!enquirySchema.safeParse({ ...base, phone: "" }).success);
+  assert.ok(!enquirySchema.safeParse({ ...base, phone: "12345" }).success);
+  assert.ok(!enquirySchema.safeParse({ ...base, email: "ravi@gmial.com" }).success);
 });

@@ -23,8 +23,8 @@ export function buildEnquiryText(get: Get, type: string, reference?: string) {
     "",
     `Name: ${get("fullName")}`,
     ...(get("companyName") ? [`Company: ${get("companyName")}`] : []),
+    `Mobile: ${get("phone")}`,
     `Email: ${get("email")}`,
-    ...(get("phone") ? [`Phone: ${get("phone")}`] : []),
     ...(get("interest") ? [`Product / service: ${get("interest")}`] : []),
   ];
   const req = REQUIREMENT_FIELDS.filter((f) => get(f.name)).map((f) => `• ${f.label}: ${get(f.name)}`);
@@ -32,10 +32,13 @@ export function buildEnquiryText(get: Get, type: string, reference?: string) {
   if (get("message")) lines.push("", "*Details*", get("message"));
   if (get("hasAttachment")) lines.push("", "(I will attach the drawing / photo here.)");
   const body = lines.join("\n");
+  const waNumber = company.phone.replace(/[^0-9]/g, "");
   const plain = body.replace(/\*/g, "");
   return {
     subject,
-    whatsapp: `https://wa.me/${company.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(body)}`,
+    /** The exact text that will be typed into WhatsApp (with *bold* markers). */
+    body,
+    whatsapp: `https://wa.me/${waNumber}?text=${encodeURIComponent(body)}`,
     mail: `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(plain)}`,
   };
 }

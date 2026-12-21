@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { checkEmail, checkMobile } from "./contact.ts";
 
 const phone = z
   .string()
@@ -9,8 +10,16 @@ const phone = z
 export const enquirySchema = z.object({
   fullName: z.string().trim().min(2, "Please enter your name").max(120),
   companyName: z.string().trim().max(160).optional().or(z.literal("")),
-  email: z.string().trim().toLowerCase().email("Enter a valid email address").max(200),
-  phone: phone.optional().or(z.literal("")),
+  email: z.string().transform((v, ctx) => {
+    const r = checkEmail(v);
+    if (!r.ok) { ctx.addIssue({ code: "custom", message: r.error }); return z.NEVER; }
+    return r.value;
+  }),
+  phone: z.string().transform((v, ctx) => {
+    const r = checkMobile(v);
+    if (!r.ok) { ctx.addIssue({ code: "custom", message: r.error }); return z.NEVER; }
+    return r.value;
+  }),
   interest: z.string().trim().max(200).optional().or(z.literal("")),
   enquiryType: z.enum(["general", "quote", "service", "product"]).default("general"),
   quantity: z.string().trim().max(120).optional().or(z.literal("")),

@@ -6,6 +6,8 @@ import { company } from "@/content/company";
 import Link from "next/link";
 import { isStaticExport } from "@/lib/basePath";
 import { buildEnquiryText, CONSENT_VERSION, MATERIALS, PURPOSES } from "@/lib/enquiryMessage";
+import { checkEmail, checkMobile } from "@/lib/contact";
+import { WhatsAppPreview } from "./WhatsAppPreview";
 
 type Errors = Partial<Record<string, string>>;
 
@@ -21,7 +23,7 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
   const [message, setMessage] = useState("");
   const [reference, setReference] = useState("");
   const [fileName, setFileName] = useState("");
-  const [fallback, setFallback] = useState<{ mail: string; wa: string } | null>(null);
+  const [fallback, setFallback] = useState<{ mail: string; wa: string; text: string } | null>(null);
   const [waAfter, setWaAfter] = useState("");
   const startedAt = useRef(0);
   useEffect(() => { startedAt.current = Date.now(); }, []);
@@ -33,8 +35,10 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
     const phone = String(fd.get("phone") || "").trim();
     const msg = String(fd.get("message") || "").trim();
     if (name.length < 2) e.fullName = "Please enter your name";
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) e.email = "Enter a valid email address";
-    if (phone && !/^[+0-9 ()-]{7,30}$/.test(phone)) e.phone = "Enter a valid phone number";
+    const em = checkEmail(email);
+    if (!em.ok) e.email = em.error;
+    const mob = checkMobile(phone);
+    if (!mob.ok) e.phone = mob.error;
     if (msg.length < 10) e.message = "Please add a few more details (10+ characters)";
     if (fd.get("consent") !== "yes") e.consent = "Please agree so we can use your details to reply";
     const file = fd.get("attachment");
@@ -43,6 +47,15 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
       else if (!["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(file.type)) e.attachment = "Upload a PDF, JPG, PNG or WebP";
     }
     return e;
+  }
+
+  /** Check email / mobile as soon as the person leaves the field, and tidy the value. */
+  function onBlurCheck(ev: React.FocusEvent<HTMLInputElement>) {
+    const el = ev.currentTarget;
+    if (!el.value.trim()) return; // don't nag before they've typed anything
+    const r = el.name === "email" ? checkEmail(el.value) : checkMobile(el.value);
+    if (r.ok) el.value = r.value;
+    setErrors((prev) => ({ ...prev, [el.name]: r.ok ? undefined : r.error }));
   }
 
   async function onSubmit(ev: React.FormEvent<HTMLFormElement>) {
@@ -55,6 +68,9 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
       form.querySelector<HTMLElement>(`[name="${Object.keys(e)[0]}"]`)?.focus();
       return;
     }
+    // Send the tidied versions, e.g. "+91 98765 43210".
+    const em = checkEmail(String(fd.get("email") || "")); if (em.ok) fd.set("email", em.value);
+    const mob = checkMobile(String(fd.get("phone") || "")); if (mob.ok) fd.set("phone", mob.value);
     fd.set("enquiryType", type);
     fd.set("startedAt", String(startedAt.current));
     fd.set("sourcePage", window.location.pathname);
@@ -62,11 +78,11 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
     const file = fd.get("attachment");
     const get = (k: string) => (k === "hasAttachment" ? (file instanceof File && file.size > 0 ? "1" : "") : String(fd.get(k) || "").trim());
 
-    // Static site (GitHub Pages): nothing to save to, so open WhatsApp straight away with the full requirement.
+    // Static site (GitHub Pages): nothing to save to, so show the WhatsApp message for a final check, then send it there.
     if (isStaticExport) {
       const t = buildEnquiryText(get, type);
-      window.open(t.whatsapp, "_blank", "noopener");
-      setFallback({ mail: t.mail, wa: t.whatsapp });
+      setFallback({ mail: t.mail, wa: t.whatsapp, text: t.body });
+      window.scrollTo({ top: Math.max(0, form.getBoundingClientRect().top + window.scrollY - 100), behavior: "smooth" });
       return;
     }
 
@@ -77,7 +93,7 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
       if (res.status === 503) {
         // Online enquiries aren't connected yet: hand the same details to WhatsApp or email instead.
         const t = buildEnquiryText(get, type);
-        setFallback({ mail: t.mail, wa: t.whatsapp });
+        setFallback({ mail: t.mail, wa: t.whatsapp, text: t.body });
         setState("idle");
         return;
       }
@@ -117,12 +133,13 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
     );
   }
 
-  if (fallback) {
-    return (
+  // The form stays mounted (only hidden) under the preview, so "Edit my enquiry" brings back everything they typed.
+  const fallbackPanel = fallback && (
       <div role="status" className="rounded-[6px] border border-line bg-white p-6 sm:p-10">
         <CheckCircle2 className="size-10 text-steel-600" aria-hidden />
         <h3 className="mt-5 text-2xl font-semibold text-navy-900">Your enquiry is ready to send on WhatsApp.</h3>
-        <p className="mt-3 text-ink/70">Your requirement is already typed into the message. Press the button below and then send it in WhatsApp.</p>
+        <p className="mt-3 text-ink/70">Check the message below. Press <strong>Send on WhatsApp</strong> and it opens already typed, ready for you to send.</p>
+        <div className="mt-6 max-w-xl"><WhatsAppPreview text={fallback.text} /></div>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href={fallback.wa} target="_blank" rel="noopener" className="venom group relative isolate inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full bg-gold-400 px-6 py-3 text-[14px] font-semibold text-navy-900 [--venom:var(--color-navy-900)] [--venom-ink:#fff]">
             <span aria-hidden className="venom__goo"><span /><span /><span /><span /><span /></span>
@@ -136,14 +153,15 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
         <p className="mt-5 text-[14px] text-ink/60">Or call us on <a href={company.phoneHref} className="font-semibold text-navy-900 underline">{company.phone}</a>.</p>
         <button type="button" onClick={() => setFallback(null)} className="mt-4 min-h-11 text-[14px] font-semibold text-steel-600 hover:text-navy-900">Edit my enquiry</button>
       </div>
-    );
-  }
+  );
 
   const err = (k: string) => errors[k] && <p id={`${k}-err`} className="mt-1.5 text-[13px] text-red-700">{errors[k]}</p>;
   const aria = (k: string) => ({ "aria-invalid": Boolean(errors[k]) || undefined, "aria-describedby": errors[k] ? `${k}-err` : undefined });
 
   return (
-    <form onSubmit={onSubmit} noValidate className={`grid gap-5 ${compact ? "" : "rounded-[6px] border border-line bg-white p-5 sm:p-10"}`}>
+    <>
+    {fallbackPanel}
+    <form onSubmit={onSubmit} noValidate hidden={Boolean(fallback)} className={`grid gap-5 ${compact ? "" : "rounded-[6px] border border-line bg-white p-5 sm:p-10"}`}>
       {/* Honeypot: hidden from people, bots fill it in */}
       <div aria-hidden className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
         <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
@@ -151,8 +169,8 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
       <div className="grid gap-5 sm:grid-cols-2">
         <div><label htmlFor="fullName" className="label">Full name *</label><input id="fullName" name="fullName" autoComplete="name" required className="field" {...aria("fullName")} />{err("fullName")}</div>
         <div><label htmlFor="companyName" className="label">Company name</label><input id="companyName" name="companyName" autoComplete="organization" className="field" /></div>
-        <div><label htmlFor="email" className="label">Email *</label><input id="email" name="email" type="email" autoComplete="email" required className="field" {...aria("email")} />{err("email")}</div>
-        <div><label htmlFor="phone" className="label">Phone</label><input id="phone" name="phone" type="tel" autoComplete="tel" className="field" {...aria("phone")} />{err("phone")}</div>
+        <div><label htmlFor="email" className="label">Email *</label><input id="email" name="email" type="email" inputMode="email" autoComplete="email" maxLength={200} required placeholder="name@company.com" onBlur={onBlurCheck} className="field" {...aria("email")} />{err("email")}</div>
+        <div><label htmlFor="phone" className="label">Mobile number *</label><input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={20} required placeholder="+91 98765 43210" onBlur={onBlurCheck} className="field" {...aria("phone")} />{err("phone")}</div>
       </div>
       <div>
         <label htmlFor="interest" className="label">Interested service / product</label>
@@ -217,9 +235,10 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
       </div>
       <div className="flex flex-wrap items-center justify-end gap-4">
         <Button type="submit" disabled={state === "sending"}>
-          {state === "sending" ? <><Loader2 className="size-4 animate-spin" /> Sending…</> : isStaticExport ? <><MessageCircle aria-hidden className="size-4" /> Send on WhatsApp</> : type === "quote" ? "Request Quote" : "Send Enquiry"}
+          {state === "sending" ? <><Loader2 className="size-4 animate-spin" /> Sending…</> : isStaticExport ? <><MessageCircle aria-hidden className="size-4" /> Preview WhatsApp message</> : type === "quote" ? "Request Quote" : "Send Enquiry"}
         </Button>
       </div>
     </form>
+    </>
   );
 }
