@@ -8,5 +8,5 @@ Disallow: /account
 Disallow: /order-confirmation
 Disallow: /auth
 
-Host: https://shridhar03.github.io/addmet-website
-Sitemap: https://shridhar03.github.io/addmet-website/sitemap.xml
+Host: http://localhost:3000
+Sitemap: http://localhost:3000/sitemap.xml
