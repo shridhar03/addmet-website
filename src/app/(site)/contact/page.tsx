@@ -5,7 +5,7 @@ import { getContact, getServices } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
-export const metadata = pageMetadata({ title: "Contact Us", description: "Contact ADD MET Surface Technology, Plot No. D-12, MIDC Shiroli, Kolhapur – 416122. Phone +91 88794 30795.", path: "/contact" });
+export const metadata = pageMetadata({ title: "Contact Us | MIDC Shiroli, Kolhapur", description: "Contact ADD MET Surface Technology, Plot No. D-12, MIDC Shiroli, Kolhapur – 416122. Phone +91 88794 30795.", path: "/contact" });
 
 export default async function ContactPage() {
   const [contact, services] = await Promise.all([getContact(), getServices()]);
