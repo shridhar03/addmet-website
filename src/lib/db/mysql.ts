@@ -10,7 +10,8 @@ export const isDbConfigured = Boolean(process.env.DB_NAME && process.env.DB_USER
 const g = globalThis as unknown as { __addmetPool?: Pool };
 export function pool(): Pool {
   if (!isDbConfigured) throw new Error("Database is not configured (DB_NAME / DB_USER)");
-  g.__addmetPool ??= mysql.createPool({
+  if (g.__addmetPool) return g.__addmetPool;
+  g.__addmetPool = mysql.createPool({
     host: process.env.DB_HOST || "127.0.0.1",
     port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER,

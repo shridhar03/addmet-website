@@ -81,7 +81,7 @@ export function LoginForm({ initial }: { initial: LoginState }) {
 
   return (
     <form action={pwAction} className="grid gap-4">
-      <div><label htmlFor="email" className="label">Email</label><input id="email" name="email" type="email" required autoComplete="username" className="field" /></div>
+      <div><label htmlFor="email" className="label">Email</label><input id="email" name="email" type="email" required autoComplete="username" defaultValue={step.email} key={step.email ?? ""} className="field" /></div>
       <div><label htmlFor="password" className="label">Password</label><input id="password" name="password" type="password" required autoComplete="current-password" className="field" /></div>
       {error}
       <Submit label="Sign in" />

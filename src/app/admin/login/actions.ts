@@ -8,7 +8,7 @@ import { clientIp, hashIp } from "@/lib/rate-limit";
 import { logActivity } from "@/lib/audit";
 
 export type LoginState =
-  | { step: "password"; error?: string }
+  | { step: "password"; error?: string; email?: string }
   | { step: "mfa-verify"; error?: string }
   | { step: "mfa-enroll"; enrollment: Enrollment; error?: string }
   | { step: "done" };
@@ -31,7 +31,7 @@ export async function signInWithPassword(_prev: LoginState, fd: FormData): Promi
     "SELECT id, email, password_hash, failed_attempts, (locked_until IS NOT NULL AND locked_until > UTC_TIMESTAMP()) AS locked FROM admin_users WHERE email = ?", [email]);
   const ok = await verifyPassword(password, u?.password_hash ?? (await dummyHash()));
 
-  if (u && Number(u.locked)) return { step: "password", error: TOO_MANY };
+  if (u && Number(u.locked)) return { step: "password", error: TOO_MANY, email };
   if (!u || !ok) {
     await exec("INSERT INTO login_attempts (ip_hash) VALUES (?)", [ip]);
     if (u) {
@@ -45,7 +45,7 @@ export async function signInWithPassword(_prev: LoginState, fd: FormData): Promi
       if (fails >= MAX_FAILS) await logActivity(u.id, "account_locked", "admin_users", u.id);
     }
     await exec("DELETE FROM login_attempts WHERE created_at < UTC_TIMESTAMP() - INTERVAL 1 DAY").catch(() => undefined);
-    return { step: "password", error: "Invalid email or password." };
+    return { step: "password", error: "Invalid email or password.", email };
   }
 
   await exec("UPDATE admin_users SET failed_attempts = 0, locked_until = NULL WHERE id = ?", [u.id]);

@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  if (path === "/admin/login" || path === "/admin/signout") return NextResponse.next();
+  if (path === "/admin/login" || path === "/admin/signout" || path === "/admin/setup") return NextResponse.next();
   if (!request.cookies.get("am_admin")) {
     const login = new URL("/admin/login", request.url);
     if (path !== "/admin") login.searchParams.set("next", path);

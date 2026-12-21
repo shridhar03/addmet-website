@@ -9,7 +9,7 @@ import type { LoginState } from "./actions";
 export const metadata = { title: "Sign in" };
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; setup?: string }> }) {
   if (!isDbConfigured) {
     return <AuthCard title="Sign in"><p className="text-[14px] text-ink/70">The database is not configured yet. Set the DB_* environment variables described in docs/DEPLOYMENT.md.</p></AuthCard>;
   }
@@ -26,5 +26,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       : { step: "mfa-verify" };
     if (initial.step === "mfa-enroll" && !initial.enrollment) initial = { step: "password" };
   }
-  return <AuthCard title="Sign in"><LoginForm initial={initial} /></AuthCard>;
+  const justCreated = (await searchParams).setup === "1" && initial.step === "password";
+  return (
+    <AuthCard title="Sign in">
+      {justCreated && <p className="mb-5 border border-green-200 bg-green-50 px-4 py-3 text-[14px] text-green-800">Account created. Sign in now; next you&apos;ll set up the code app on your phone.</p>}
+      <LoginForm initial={initial} />
+    </AuthCard>
+  );
 }
