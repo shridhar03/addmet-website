@@ -16,7 +16,7 @@ export const metadata = pageMetadata({
 export default function Page() {
   const mail = <a href={`mailto:${company.email}`}>{company.email}</a>;
   return (
-    <LegalPage title="Privacy Notice" updated="16 December 2026">
+    <LegalPage title="Privacy Notice" updated="21 December 2026">
       <p>
         {company.legalName} (&ldquo;ADD MET&rdquo;, &ldquo;we&rdquo;) is the <strong>Data Fiduciary</strong> for the personal data you share on this website.
         This notice explains, in plain language, what we collect, why, how long we keep it and how you can exercise your rights under the
@@ -44,11 +44,17 @@ export default function Page() {
         If you choose to send your enquiry through WhatsApp or email, the message goes through that service (WhatsApp is run by Meta Platforms; email by your own provider),
         and its own privacy terms also apply. Only send what you are comfortable sharing there.
       </p>
+      <p>
+        When you send an enquiry from this website, a copy of the details you typed is also saved in our enquiry register (a Google Sheet that only ADD MET can open),
+        and we email you a confirmation with your reference number. If you place an order with us, we may send <strong>one</strong> email (and possibly one WhatsApp message)
+        a couple of days after delivery asking how we did and inviting a Google review. You can tell us to stop at any time.
+      </p>
 
       <h2>4. Who we share it with</h2>
       <p>Only with service providers that process data on our behalf and under our instructions (Data Processors), and only as much as they need:</p>
       <ul>
         <li>Website hosting: GitHub Pages or Vercel.</li>
+        <li>Enquiry register and confirmation emails: Google (Google Sheets and Gmail).</li>
         <li>Database and file storage: Supabase (servers in Mumbai, India, where available).</li>
         <li>Payments, only if online ordering is enabled: Razorpay.</li>
       </ul>

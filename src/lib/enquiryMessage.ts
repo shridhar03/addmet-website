@@ -44,4 +44,4 @@ export function buildEnquiryText(get: Get, type: string, reference?: string) {
 }
 
 /** Bump when the consent notice wording changes (stored with each enquiry, as DPDP Rules require proof of consent). */
-export const CONSENT_VERSION = "2026-12-16";
+export const CONSENT_VERSION = "2026-12-21";
