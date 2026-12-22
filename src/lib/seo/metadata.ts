@@ -25,8 +25,10 @@ export function pageMetadata(opts: {
       siteName: "ADD MET Surface Technology",
       locale: "en_IN",
       type: "website",
-      images: [{ url: image, width: 1200, height: 630 }],
+      // Only the generated card has known dimensions; photos vary.
+      images: [opts.image ? { url: image } : { url: image, width: 1200, height: 630 }],
     },
-    robots: opts.noindex ? { index: false, follow: false } : undefined,
+    twitter: { card: "summary_large_image", title: `${opts.title} | ADD MET Surface Technology`, description: opts.description, images: [image] },
+    robots: opts.noindex ? { index: false, follow: true } : undefined,
   };
 }

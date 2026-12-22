@@ -35,7 +35,7 @@ export function BeforeAfter({ pair, sizes = "(min-width:1024px) 45vw, 100vw", cl
           className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
         />
       </div>
-      <figcaption className="mt-3 text-[12px] text-ink/50">{pair.caption ?? (pair.illustration
+      <figcaption className="mt-3 text-[12px] text-ink/70">{pair.caption ?? (pair.illustration
           ? "Drag the handle to compare. Before image is representative."
           : "Drag the handle to compare before and after treatment.")}</figcaption>
     </figure>

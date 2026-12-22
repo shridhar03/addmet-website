@@ -5,7 +5,10 @@ import { getCertifications } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
-export const metadata = pageMetadata({ title: "Certifications", description: "Certifications and quality approvals held by ADD MET Surface Technology, Kolhapur, for chemical nickel and surface coating work.", path: "/certifications" });
+// An empty page is kept out of search results until something is published.
+export async function generateMetadata() {
+  return pageMetadata({ title: "Certifications", description: "Certifications and quality approvals held by ADD MET Surface Technology, Kolhapur, for chemical nickel and surface coating work.", path: "/certifications", noindex: (await getCertifications()).length === 0 });
+}
 
 export default async function CertificationsPage() {
   const certs = await getCertifications();
@@ -23,9 +26,9 @@ export default async function CertificationsPage() {
                   {c.image && <div className="relative aspect-[4/3] bg-mist"><Image src={c.image} alt={c.name} fill sizes="33vw" className="object-contain p-6" /></div>}
                   <div className="flex flex-1 flex-col p-6">
                     <h2 className="text-lg font-semibold text-navy-900">{c.name}</h2>
-                    {c.issuer && <p className="mt-1 text-[14px] text-ink/60">Issued by {c.issuer}</p>}
-                    {c.certificate_number && <p className="mt-1 font-mono text-[12px] text-ink/50">No. {c.certificate_number}</p>}
-                    {c.valid_until && <p className="mt-1 text-[13px] text-ink/50">Valid until {new Date(c.valid_until).toLocaleDateString("en-IN")}</p>}
+                    {c.issuer && <p className="mt-1 text-[14px] text-ink/70">Issued by {c.issuer}</p>}
+                    {c.certificate_number && <p className="mt-1 font-mono text-[12px] text-ink/70">No. {c.certificate_number}</p>}
+                    {c.valid_until && <p className="mt-1 text-[13px] text-ink/70">Valid until {new Date(c.valid_until).toLocaleDateString("en-IN")}</p>}
                     {c.file && <a href={c.file} target="_blank" rel="noopener" className="mt-auto inline-flex items-center gap-2 pt-5 text-[14px] font-semibold text-steel-600"><FileText className="size-4" aria-hidden />View certificate</a>}
                   </div>
                 </li>

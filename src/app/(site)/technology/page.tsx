@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
 export const metadata = pageMetadata({
-  title: "Technology & Infrastructure",
+  title: "Electroless Nickel Plating Process & Technology",
   description: "Electroless (auto-catalytic) nickel, composite nickel–molybdenum, nickel–carbide and nickel–silicon dioxide deposition, passivation and abrasive-media treatment.",
   path: "/technology",
 });

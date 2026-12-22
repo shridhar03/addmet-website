@@ -9,7 +9,7 @@ import { siteUrl } from "@/lib/env";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "ADD MET Surface Technology | Chemical Nickel & Advanced Coatings, Kolhapur", template: "%s | ADD MET Surface Technology" },
+  title: { default: "ADD MET Surface Technology | Chemical Nickel & Advanced Coatings, Kolhapur", template: "%s | ADD MET" },
   description:
     "ADD MET Surface Technology, Kolhapur: chemical (electroless) nickel, ENLUBE, nickel carbide, nickel silicon dioxide coatings, stainless steel passivation and mechanical surface treatment for precision metal components.",
   applicationName: "ADD MET Surface Technology",

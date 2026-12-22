@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { MotionObserver } from "@/components/motion/MotionObserver";
 import { getContact, getServices } from "@/lib/data/public";
 import { localBusinessLd, websiteLd } from "@/lib/seo/localBusiness";
 import { WebMcpTools } from "@/components/agents/WebMcpTools";
@@ -13,13 +15,15 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, "\\u003c") }} />
+      {/* The Suspense boundaries let React wake each part up separately, in short steps. */}
+      <Suspense><Header treatments={nav} products={products} /></Suspense>
+      <main id="main">{children}</main>
       <WebMcpTools
         services={services.map((s) => ({ slug: s.slug, name: s.name, short: s.short }))}
         contact={{ phone: contact.phone, email: contact.email }}
       />
-      <Header treatments={nav} products={products} />
-      <main id="main">{children}</main>
-      <Footer products={products} contact={contact} />
+      <MotionObserver />
+      <Suspense><Footer products={products} contact={contact} /></Suspense>
     </>
   );
 }

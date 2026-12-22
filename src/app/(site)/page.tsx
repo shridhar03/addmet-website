@@ -1,10 +1,10 @@
 import { withBase } from "@/lib/basePath";
+import { Suspense } from "react";
 import Image from "next/image";
 import { BeforeAfter } from "@/components/ui/BeforeAfter";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Hero } from "@/components/hero/Hero";
-import { IntroLoader } from "@/components/layout/IntroLoader";
 import { SectionHeading } from "@/components/ui/Section";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal, ImageReveal } from "@/components/motion/Reveal";
@@ -16,15 +16,21 @@ import { ProcessScroll } from "@/components/hero/ProcessScroll";
 import { getCatalogProduct, toCatalog } from "@/content/catalog";
 import { about, gallery, selectionFactors } from "@/content/company";
 import { getIndustries, getServices } from "@/lib/data/public";
+import { faqs } from "@/content/seo";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
 export const metadata = pageMetadata({
-  title: "Chemical Nickel Coating in Kolhapur",
+  title: "Electroless Nickel Plating & Coatings, Kolhapur",
   description:
-    "Chemical nickel, ENLUBE, nickel carbide and non-stick coatings for precision parts in Kolhapur. Corrosion and wear resistance. Send an enquiry.",
+    "Electroless (chemical) nickel plating, nickel PTFE, nickel carbide and SS passivation at MIDC Shiroli, Kolhapur. Wear and corrosion resistance. Get a quote.",
   path: "/",
 });
+
+const faqLd = {
+  "@context": "https://schema.org", "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
 
 const beforeAfterPair = getCatalogProduct("mechanical-surface-treatment")!.beforeAfter!;
 
@@ -34,11 +40,11 @@ export default async function HomePage() {
 
   return (
     <>
-      <IntroLoader />
       <Hero />
-      <ProcessScroll />
+      <Suspense><ProcessScroll /></Suspense>
 
       {/* 2 — Company introduction */}
+      <Suspense>
       <section className="py-24 sm:py-32">
         <div className="container-x grid items-center gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
           <div>
@@ -70,8 +76,10 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      </Suspense>
 
       {/* 3 — Surface technology solutions */}
+      <Suspense>
       <section className="relative overflow-hidden bg-navy-900 py-24 text-white sm:py-32">
         <div className="container-x relative">
           <div className="flex flex-wrap items-end justify-between gap-6">
@@ -97,8 +105,10 @@ export default async function HomePage() {
           </ul>
         </div>
       </section>
+      </Suspense>
 
       {/* 4 — Products (enquiry-only catalogue from ADD MET's treatment sheets) */}
+      <Suspense>
       <section className="py-24 sm:py-32">
         <div className="container-x">
           <div className="flex flex-wrap items-end justify-between gap-6">
@@ -113,8 +123,10 @@ export default async function HomePage() {
           </ul>
         </div>
       </section>
+      </Suspense>
 
       {/* 5 — Industries */}
+      <Suspense>
       <section className="bg-mist py-24 sm:py-32">
         <div className="container-x">
           <SectionHeading fx="letters" eyebrowFx="type" eyebrow="Industries we serve" title="Where our coatings work." intro="Industries and machinery sectors named in ADD MET's coating applications." />
@@ -123,7 +135,7 @@ export default async function HomePage() {
               <li key={ind.slug} className="bg-white">
                 <Reveal delay={(i % 4) * 0.04} className="flex h-full items-center justify-between gap-3 p-5 sm:p-6">
                   <AnimatedText fx="blur" delay={(i % 4) * 0.05} text={ind.name} className="text-[15px] font-medium text-navy-900" />
-                  <span className="font-mono text-[11px] text-ink/35">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="font-mono text-[11px] text-ink/70">{String(i + 1).padStart(2, "0")}</span>
                 </Reveal>
               </li>
             ))}
@@ -131,8 +143,10 @@ export default async function HomePage() {
           <ButtonLink href="/industries" variant="ghost" className="mt-8">Industries & applications</ButtonLink>
         </div>
       </section>
+      </Suspense>
 
       {/* 6 — Why choose */}
+      <Suspense>
       <section className="py-24 sm:py-32">
         <div className="container-x grid gap-14 lg:grid-cols-[1fr_1.4fr]">
           <div>
@@ -151,8 +165,10 @@ export default async function HomePage() {
           </ol>
         </div>
       </section>
+      </Suspense>
 
       {/* 7 — Technology: verified process figures */}
+      <Suspense>
       <section className="relative overflow-hidden bg-navy-950 py-24 text-white sm:py-32">
         <div className="container-x relative">
           <SectionHeading dark fx="type" eyebrowFx="scramble" eyebrow="Technology & infrastructure" title="Process figures from our treatment specifications." />
@@ -178,8 +194,10 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      </Suspense>
 
       {/* 8 — Quality */}
+      <Suspense>
       <section className="py-24 sm:py-32">
         <div className="container-x grid gap-12 lg:grid-cols-2 lg:items-center">
           <SectionHeading fx="skew" eyebrowFx="type" eyebrow="Quality assurance" title="Uniform, dense, dimensionally precise deposits." intro="Chemical nickel deposits evenly over the entire surface of the part — no excess or shortfall at high points — removing the need for finish grinding in most cases. Our nickel carbide coating is dense and without porosities." />
@@ -192,14 +210,16 @@ export default async function HomePage() {
             ].map(([t, d]) => (
               <div key={t} className="border-l-2 border-gold-400 bg-white p-5 shadow-[0_1px_0_var(--color-line)]">
                 <p className="font-semibold text-navy-900">{t}</p>
-                <p className="mt-1 text-[14px] text-ink/60">{d}</p>
+                <p className="mt-1 text-[14px] text-ink/70">{d}</p>
               </div>
             ))}
           </Reveal>
         </div>
       </section>
+      </Suspense>
 
       {/* 9 — Featured applications: ADD MET's own photographs */}
+      <Suspense>
       <section className="bg-navy-900 py-24 text-white sm:py-32">
         <div className="container-x">
           <SectionHeading dark fx="track" eyebrowFx="scramble" eyebrow="Featured applications" title="Components we have coated." intro="Moulds, bushings, threaded rings, flanges and precision pins, photographed at ADD MET." />
@@ -220,10 +240,28 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
-          <ButtonLink href="/applications" variant="outline-light" className="mt-10">All applications</ButtonLink>
+          <ButtonLink href="/applications" variant="outline-light" className="mt-10 bg-navy-900">All applications</ButtonLink>
         </div>
       </section>
+      </Suspense>
 
+      {/* 10 — Common questions */}
+      <Suspense>
+      <section className="py-24 sm:py-32">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }} />
+        <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.4fr]">
+          <SectionHeading fx="rise" eyebrow="Common questions" title="Electroless nickel plating and coatings, answered." />
+          <dl className="divide-y divide-line border-y border-line">
+            {faqs.map((f) => (
+              <div key={f.q} className="py-6">
+                <dt className="text-lg font-semibold text-navy-900">{f.q}</dt>
+                <dd className="mt-2 leading-relaxed text-ink/75">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+      </Suspense>
     </>
   );
 }

@@ -6,8 +6,8 @@ import { pageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
 export const metadata = pageMetadata({
-  title: "Quality Assurance",
-  description: "Uniform deposit thickness, dimensional precision and dense, non-porous coatings from ADD MET Surface Technology.",
+  title: "Coating Quality: Uniform, Dense Nickel Deposits",
+  description: "Uniform deposit thickness, dimensional precision and dense, non-porous electroless nickel coatings from ADD MET Surface Technology, MIDC Shiroli, Kolhapur.",
   path: "/quality",
 });
 
@@ -28,7 +28,7 @@ export default async function QualityPage() {
       <section className="py-20 sm:py-24">
         <ul className="container-x grid gap-px bg-line md:grid-cols-2 lg:grid-cols-3">
           {documented.map(([t, d], i) => (
-            <li key={t} className="bg-paper"><Reveal delay={(i % 3) * 0.05} className="h-full p-8"><h2 className="text-xl font-semibold text-navy-900">{t}</h2><p className="mt-3 text-[15px] leading-relaxed text-ink/70">{d}</p></Reveal></li>
+            <li key={t} className="bg-paper"><Reveal immediate={i < 3} delay={(i % 3) * 0.05} className="h-full p-8"><h2 className="text-xl font-semibold text-navy-900">{t}</h2><p className="mt-3 text-[15px] leading-relaxed text-ink/70">{d}</p></Reveal></li>
           ))}
         </ul>
       </section>

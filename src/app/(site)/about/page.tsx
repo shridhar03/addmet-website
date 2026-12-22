@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
 export const metadata = pageMetadata({
-  title: "About Us",
+  title: "About Our Nickel Plating Company in Kolhapur",
   description: "ADD MET Surface Technology is a chemical nickel and special plating service provider for critical and precision metal components, based at MIDC Shiroli, Kolhapur.",
   path: "/about",
 });
@@ -23,7 +23,7 @@ export default async function AboutPage() {
       <PageHeader eyebrow="About ADD MET" title="Value-added surface treatment for precision metal components." intro={intro} />
       <section className="py-24">
         <div className="container-x grid gap-14 lg:grid-cols-[1.2fr_1fr]">
-          <Reveal className="prose-am text-[17px]">{paragraphs.map((p) => <p key={p.slice(0, 32)}>{p}</p>)}</Reveal>
+          <Reveal immediate className="prose-am text-[17px]">{paragraphs.map((p) => <p key={p.slice(0, 32)}>{p}</p>)}</Reveal>
           <div className="grid gap-4">
             <ImageReveal className="relative aspect-[4/3]"><Image src={withBase("/images/mould-blocks-coated.webp")} alt="Coated mould blocks" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" /></ImageReveal>
             <ImageReveal className="relative aspect-[4/3]"><Image src={withBase("/images/flange-ring-coated.webp")} alt="Coated flange ring" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" /></ImageReveal>
@@ -52,7 +52,7 @@ export default async function AboutPage() {
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-steel-600">Registered address</p>
               <p className="mt-2 text-lg font-medium text-navy-900">{company.address.line1}, {company.address.locality}, {company.address.city} – {company.address.postalCode}</p>
-              <p className="text-[14px] text-ink/60">GSTIN {company.gstin}</p>
+              <p className="text-[14px] text-ink/70">GSTIN {company.gstin}</p>
             </div>
             <ButtonLink href="/contact">Contact our team</ButtonLink>
           </div>

@@ -18,7 +18,7 @@ export default async function QuotePage() {
               ["We review it", "Our team reviews the component and recommends a suitable treatment."],
               ["Receive your quotation", "We contact you with a quotation and delivery timeline."],
             ].map(([t, d], i) => (
-              <li key={t} className="flex gap-5"><span className="font-mono text-[13px] text-gold-500">{String(i + 1).padStart(2, "0")}</span><div><h2 className="font-semibold text-navy-900">{t}</h2><p className="mt-1 text-[15px] text-ink/65">{d}</p></div></li>
+              <li key={t} className="flex gap-5"><span className="font-mono text-[13px] text-gold-500">{String(i + 1).padStart(2, "0")}</span><div><h2 className="font-semibold text-navy-900">{t}</h2><p className="mt-1 text-[15px] text-ink/70">{d}</p></div></li>
             ))}
           </ol>
           <QuoteForm interests={services.map((s) => s.name)} />

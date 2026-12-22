@@ -23,7 +23,7 @@ export default async function IndustriesPage() {
             const linked = services.filter((s) => s.industries.includes(ind.slug));
             return (
               <li key={ind.slug} id={ind.slug} className="scroll-mt-28 bg-white">
-                <Reveal delay={(i % 3) * 0.05} className="flex h-full flex-col p-7">
+                <Reveal immediate={i < 3} delay={(i % 3) * 0.05} className="flex h-full flex-col p-7">
                   <span className="font-mono text-[12px] text-steel-600">{String(i + 1).padStart(2, "0")}</span>
                   <h2 className="mt-3 text-xl font-semibold text-navy-900">{ind.name}</h2>
                   {ind.description && <p className="mt-2 text-[15px] text-ink/70">{ind.description}</p>}

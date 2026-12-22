@@ -1,4 +1,5 @@
-import { siteMarkdown } from "@/lib/seo/siteMarkdown";
+import { getContact, getIndustries, getServices } from "@/lib/data/public";
+import { llmsTxt } from "@/lib/seo/llms";
 
 /**
  * Markdown version of the home page. The middleware sends requests for "/" that
@@ -8,7 +9,8 @@ import { siteMarkdown } from "@/lib/seo/siteMarkdown";
 export const revalidate = 3600;
 
 export async function GET() {
-  return new Response(await siteMarkdown(), {
+  const [services, contact, industries] = await Promise.all([getServices(), getContact(), getIndustries()]);
+  return new Response(llmsTxt(services, contact, industries), {
     headers: { "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "private, no-store", Vary: "Accept" },
   });
 }
