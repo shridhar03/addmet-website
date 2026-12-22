@@ -8,6 +8,8 @@ import { sniffFileType, slugify, enquirySchema } from "../src/lib/validation.ts"
 import { parseFields, storagePaths } from "../src/lib/admin/parse.ts";
 import { checkEmail, checkMobile } from "../src/lib/contact.ts";
 import { isAiAgent } from "../src/lib/aiAgents.ts";
+import { aiCatalog, serverCard, wellKnownServerCard } from "../src/lib/mcp/card.ts";
+import { profiles } from "../src/content/profiles.ts";
 
 test("CSV escapes quotes/newlines and neutralises formulas", () => {
   const csv = toCSV([{ a: '=HYPERLINK("x")', b: 'he said "hi"\nbye', c: null }], ["a", "b", "c"]);
@@ -122,4 +124,18 @@ test("AI agents are recognised, people and search engines are not", () => {
   assert.ok(!isAiAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/142.0 Safari/537.36"));
   assert.ok(!isAiAgent("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"));
   assert.ok(!isAiAgent(null));
+});
+
+test("MCP server card: valid shape, one endpoint, no private data", () => {
+  const card = serverCard(), known = wellKnownServerCard();
+  assert.match(card.name, /^[a-zA-Z0-9.-]+\/[a-zA-Z0-9._-]+$/);
+  assert.ok(card.description.length <= 100 && card.title.length <= 100);
+  assert.equal(card.remotes[0].url, known.transport.endpoint);
+  assert.deepEqual([known.serverInfo.name, known.serverInfo.version], [card.name, card.version]);
+  assert.equal(aiCatalog().entries[0].url, `${card.remotes[0].url}/server-card`);
+});
+
+test("sameAs profiles are distinct https links", () => {
+  assert.equal(new Set(profiles).size, profiles.length);
+  for (const p of profiles) assert.equal(new URL(p).protocol, "https:");
 });
