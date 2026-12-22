@@ -12,7 +12,7 @@ Checked on 22 December 2026. This is a working summary, not legal advice.
 
 ## Decisions ADD MET must confirm
 
-1. Name of the Grievance Officer: `grievanceOfficer` in `src/content/company.ts`, or Admin → Website content → Contact & settings → `contact`.
+1. Grievance Officer: Balakrishna Kawade (confirmed 22 December 2026). To change it: `grievanceOfficer` in `src/content/company.ts`, or Admin → Website content → Contact & settings → `contact`.
 2. Enquiries that do not become a job are deleted 24 months after the last activity (`src/lib/privacy.ts`). Deletion is manual: Admin → Privacy requests lists the ones that are due.
 3. Liability and jurisdiction wording in the terms. Have a legal adviser read it.
 4. The Hindi and Marathi consent wording. Have a fluent reader check it.
