@@ -44,6 +44,7 @@ try {
   } else if (cmd === "reset-2fa") {
     const id = await findId();
     await c.execute("DELETE FROM admin_mfa_factors WHERE admin_id = ?", [id]);
+    await c.execute("DELETE FROM admin_mfa_limits WHERE admin_id = ?", [id]);
     await c.execute("DELETE FROM admin_sessions WHERE admin_id = ?", [id]);
     console.log(`2FA removed for ${email}. The next sign-in will ask to scan a new QR code.`);
   } else if (cmd === "list") {
