@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 export const revalidate = 300;
 export const metadata = pageMetadata({
   title: "Surface Treatment & Coating Services in Kolhapur",
-  description: "Electroless nickel, nickel PTFE, black nickel, ENLUBE, nickel carbide, nickel silicon dioxide, SS passivation and mechanical surface treatment at MIDC Shiroli, Kolhapur.",
+  description: "Electroless nickel, nickel PTFE, black nickel, ENLUBE, nickel carbide, nickel silicon dioxide, SS passivation and mechanical treatment at MIDC Shiroli, Kolhapur.",
   path: "/surface-treatments",
 });
 
@@ -22,7 +22,7 @@ export default async function TreatmentsPage() {
         <ul className="container-x grid gap-6">
           {services.map((s, i) => (
             <li key={s.slug}>
-              <Reveal>
+              <Reveal immediate={i === 0}>
                 <Link href={`/surface-treatments/${s.slug}`} className="group grid overflow-hidden border border-line bg-white transition-shadow duration-500 hover:shadow-[0_24px_48px_-28px_rgba(7,20,38,0.45)] md:grid-cols-[280px_1fr]">
                   <div className="relative aspect-[16/10] bg-navy-900 md:aspect-auto">
                     {s.images[0] && <Image src={s.images[0].src} alt={s.images[0].alt} fill sizes="(min-width:768px) 280px, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />}

@@ -40,10 +40,44 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: pages,
     formats: ["image/avif", "image/webp"],
+    // Uploaded photos get a new random name, so resized copies can be kept for a month.
+    minimumCacheTTL: 2592000,
+  },
+  // Chrome compiles the framework files in the background instead of on the page's main thread
+  // (https://v8.dev/blog/explicit-compile-hints). Other browsers ignore the comment.
+  webpack(config, { isServer, dev, webpack }) {
+    if (!isServer && !dev) {
+      config.plugins.push(new webpack.BannerPlugin({
+        banner: "//# allFunctionsCalledOnLoad", raw: true, entryOnly: false,
+        // Files every page starts with are named id-hash.js; on-demand ones (the 3D library) are id.hash.js.
+        test: /^static\/chunks\/[\w-]+-[0-9a-f]+\.js$/, stage: webpack.Compilation.PROCESS_ASSETS_STAGE_REPORT,
+      }));
+    }
+    return config;
   },
   experimental: { optimizePackageImports: ["lucide-react", "@react-three/drei"] },
+  // One address per page: the bare domain moves permanently to the www address search engines index.
+  ...(pages ? {} : { async redirects() {
+    return [{ source: "/:path*", has: [{ type: "host" as const, value: "addmetsurfacetechnolgy.com" }], destination: "https://www.addmetsurfacetechnolgy.com/:path*", permanent: true }];
+  } }),
   // Static hosts can't send custom headers, so they are only added on a server deployment.
-  ...(pages ? {} : { async headers() { return [{ source: "/(.*)", headers: securityHeaders }]; } }),
+  ...(pages ? {} : {
+    async headers() {
+      return [
+        { source: "/(.*)", headers: securityHeaders },
+        // Points AI agents at the site summary and the Markdown version of the home page.
+        {
+          source: "/",
+          headers: [{ key: "Link", value: '</llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown"' }],
+        },
+        // Images in /public change only with a deploy: let browsers keep them for 30 days.
+        {
+          source: "/:dir(images|process|brand)/:file*",
+          headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
+        },
+      ];
+    },
+  }),
 };
 
 export default nextConfig;

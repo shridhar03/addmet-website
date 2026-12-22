@@ -23,10 +23,10 @@ export default async function ContactPage() {
             ].map(({ icon: Icon, t, v, href }) => (
               <a key={t} href={href} target={t === "Address" ? "_blank" : undefined} rel="noopener" className="group flex gap-4 bg-white p-7 transition-colors hover:bg-mist">
                 <Icon aria-hidden className="mt-1 size-5 shrink-0 text-steel-600" />
-                <span><span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-ink/50">{t}</span><span className="mt-1 block text-lg font-medium text-navy-900 group-hover:text-steel-600">{v}</span></span>
+                <span><span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-ink/70">{t}</span><span className="mt-1 block text-lg font-medium text-navy-900 group-hover:text-steel-600">{v}</span></span>
               </a>
             ))}
-            <div className="bg-white p-7 text-[14px] text-ink/60">GSTIN {contact.gstin}</div>
+            <div className="bg-white p-7 text-[14px] text-ink/70">GSTIN {contact.gstin}</div>
           </div>
           <EnquiryForm interests={services.map((s) => s.name)} />
         </div>

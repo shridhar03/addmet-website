@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomBytes, randomUUID } from "node:crypto";
 import { exec, isDbConfigured, one } from "@/lib/db/mysql";
+import { isAiAgent } from "@/lib/aiAgents";
 import { privacyRequestSchema } from "@/lib/privacy";
 import { clientIp, hashIp } from "@/lib/rate-limit";
 
@@ -9,6 +10,10 @@ export const runtime = "nodejs";
 const unavailable = () => NextResponse.json({ error: "This form is temporarily unavailable. Please email or call us instead." }, { status: 503 });
 
 export async function POST(req: Request) {
+  // AI agents may read the site but not act on it (same rule as the enquiry form).
+  if (isAiAgent(req.headers.get("user-agent"))) {
+    return NextResponse.json({ error: "Automated agents can't send this form. Please ask the person to send it, or to email us." }, { status: 403 });
+  }
   if (!isDbConfigured) return unavailable();
   if (!(req.headers.get("content-type") || "").includes("application/json")) return NextResponse.json({ error: "Invalid request" }, { status: 415 });
   if (Number(req.headers.get("content-length") || 0) > 20_000) return NextResponse.json({ error: "Request is too long." }, { status: 413 });

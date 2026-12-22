@@ -88,3 +88,35 @@ export const treatmentSeo: Record<string, TreatmentSeo> = {
     keywords: ["surface finishing Kolhapur", "abrasive blasting Kolhapur", "mechanical surface treatment"],
   },
 };
+
+/**
+ * Questions buyers search for, shown on the home page and marked up for search
+ * engines and AI assistants. Answers only repeat facts already in company.ts
+ * and treatments.ts.
+ */
+export const faqs: { q: string; a: string }[] = [
+  {
+    q: "Where can I get electroless nickel plating in Kolhapur?",
+    a: "ADD MET Surface Technology does electroless (chemical) nickel plating at Plot No. D-12, MIDC Shiroli, Kolhapur 416122, Maharashtra. Call or WhatsApp +91 88794 30795.",
+  },
+  {
+    q: "What is the difference between electroless nickel and electroplating?",
+    a: "Electroless nickel is deposited by an auto-catalytic chemical reaction instead of an electric current. The layer is uniform over the whole part, with no excess at high points, and it reaches surfaces that are difficult or impossible to electroplate.",
+  },
+  {
+    q: "Which metals can be coated with chemical nickel?",
+    a: "Low-alloy and high-alloy steels, copper, brass, bronze and Inconel, as well as aluminium, titanium and magnesium alloys.",
+  },
+  {
+    q: "How thick is an electroless nickel coating?",
+    a: "Chemical nickel can be applied from a minimum of 5 µm. Electroless nickel carbide coatings are typically 10 to 100 µm.",
+  },
+  {
+    q: "Which coating helps mould release in injection moulding?",
+    a: "Electroless nickel silicon dioxide is a self-lubricating, non-stick coating with excellent mould release. Electroless nickel PTFE is another low-friction, non-stick option for moulds.",
+  },
+  {
+    q: "Which coating works where oil and grease fail?",
+    a: "ENLUBE, a nickel and molybdenum co-deposit, keeps its lubricity under load, pressure and heat, up to 450 °C in atmosphere and 750 °C in vacuum.",
+  },
+];
