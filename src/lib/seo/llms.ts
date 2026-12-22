@@ -46,6 +46,7 @@ export function llmsTxt(services: Treatment[], contact: ContactInfo, industries:
       link("Full text", "/llms-full.txt", "every treatment with properties, benefits, applications and specifications"),
       ...(process.env.NEXT_PUBLIC_STATIC_EXPORT === "1" ? [] : [link("MCP server", "/mcp", "read-only endpoint with the same treatment and contact information, no sign-in")]),
       link("Privacy policy", "/privacy-policy", "how personal data is handled"),
+      link("Privacy request", "/privacy-request", "form for people to withdraw consent, or see, correct or delete their data"),
       link("Terms", "/terms", "terms of use"),
     ].join("\n"),
   ].join("\n\n") + "\n";

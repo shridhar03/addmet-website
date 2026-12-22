@@ -74,15 +74,15 @@ export const getContent = cache(async (key: string) =>
     return r ? { title: r.title, body: r.body, data: json<Record<string, unknown>>(r.data, {}) } : null;
   }));
 
-export type ContactInfo = { phone: string; email: string; addressLines: string[]; gstin: string };
+export type ContactInfo = { phone: string; email: string; addressLines: string[]; gstin: string; grievanceOfficer: string };
 export const getContact = cache(async (): Promise<ContactInfo> => {
   const fallback: ContactInfo = {
-    phone: company.phone, email: company.email, gstin: company.gstin,
+    phone: company.phone, email: company.email, gstin: company.gstin, grievanceOfficer: company.grievanceOfficer,
     addressLines: [company.address.line1, `${company.address.locality}, ${company.address.city} – ${company.address.postalCode}`, company.address.region + ", India"],
   };
   return safe("getContact", fallback, async () => {
     const r = await one<{ value: unknown }>("SELECT value FROM website_settings WHERE `key` = 'contact' AND is_public = 1");
-    const v = json<{ phone?: string; email?: string; gstin?: string; addressLines?: string[] } | null>(r?.value, null);
+    const v = json<{ phone?: string; email?: string; gstin?: string; grievanceOfficer?: string; addressLines?: string[] } | null>(r?.value, null);
     return { ...fallback, ...Object.fromEntries(Object.entries(v ?? {}).filter(([, x]) => x)) } as ContactInfo;
   });
 });

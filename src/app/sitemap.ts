@@ -6,11 +6,11 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const statics = ["/", "/about", "/surface-treatments", "/products", "/industries", "/applications", "/technology", "/quality",
-    "/certifications", "/resources", "/contact", "/request-quote", "/privacy-policy", "/terms", "/shipping-returns"];
+    "/certifications", "/resources", "/contact", "/request-quote", "/privacy-policy", "/privacy-request", "/terms", "/shipping-returns"];
   const [services, certs, docs] = await Promise.all([getServices(), getCertifications(), getDocuments()]);
   // Pages with nothing published yet are noindex, so they stay out of the sitemap too.
   const empty = [...(certs.length ? [] : ["/certifications"]), ...(docs.length ? [] : ["/resources"])];
-  const legal = ["/privacy-policy", "/terms", "/shipping-returns"];
+  const legal = ["/privacy-policy", "/privacy-request", "/terms", "/shipping-returns"];
   return [
     ...statics.filter((p) => !empty.includes(p)).map((p) => ({
       url: absUrl(p),

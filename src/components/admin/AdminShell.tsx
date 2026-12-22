@@ -2,13 +2,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Activity, ExternalLink, FileText, Images, Inbox, LayoutDashboard, LogOut, Menu, ShieldCheck, Sparkles, X } from "lucide-react";
+import { Activity, ExternalLink, FileText, Images, Inbox, LayoutDashboard, LogOut, Menu, ShieldCheck, Sparkles, UserRoundCheck, X } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { EnquiryAlerts } from "./EnquiryAlerts";
 
 const nav = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
+  { href: "/admin/privacy", label: "Privacy requests", icon: UserRoundCheck },
   { href: "/admin/content/services", label: "Services", icon: Sparkles },
   { href: "/admin/content/gallery", label: "Photo gallery", icon: Images },
   { href: "/admin/content", label: "Website content", icon: FileText },

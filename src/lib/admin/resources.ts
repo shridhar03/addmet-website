@@ -100,8 +100,8 @@ export const resources: Resource[] = [
   },
   {
     key: "settings", table: "website_settings", label: "Contact & settings", singular: "setting", idField: "key", orderBy: "key",
-    description: "contact → {\"phone\",\"email\",\"gstin\",\"addressLines\":[…]} is shown in the header, footer and contact page.",
-    revalidate: ["/", "/contact"], columns: ["key", "is_public"],
+    description: "contact → {\"phone\",\"email\",\"gstin\",\"grievanceOfficer\",\"addressLines\":[…]} is shown in the header, footer, contact page and privacy notice.",
+    revalidate: ["/", "/contact", "/privacy-policy"], columns: ["key", "is_public"],
     fields: [
       { name: "key", label: "Key", type: "text", required: true },
       { name: "value", label: "Value (JSON)", type: "json", required: true, colSpan: 2 },

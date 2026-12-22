@@ -18,12 +18,13 @@ function byDay(rows: { day: string; n: number }[], days = 30) {
 export default async function Overview() {
   await requireAdmin();
   const n = async (sql: string) => Number((await one<{ n: number }>(sql))?.n ?? 0);
-  const [totalEnq, newEnq, week, services, photos, perDay, recentEnq, activity] = await Promise.all([
+  const [totalEnq, newEnq, week, services, photos, openPrivacy, perDay, recentEnq, activity] = await Promise.all([
     n("SELECT COUNT(*) AS n FROM enquiries"),
     n("SELECT COUNT(*) AS n FROM enquiries WHERE status = 'new'"),
     n("SELECT COUNT(*) AS n FROM enquiries WHERE created_at > UTC_TIMESTAMP() - INTERVAL 7 DAY"),
     n("SELECT COUNT(*) AS n FROM services WHERE status = 'published' AND is_verified = 1"),
     n("SELECT COALESCE(SUM(JSON_LENGTH(images)), 0) AS n FROM services"),
+    n("SELECT COUNT(*) AS n FROM privacy_requests WHERE status = 'open'"),
     query<{ day: string; n: number }>("SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS day, COUNT(*) AS n FROM enquiries WHERE created_at > UTC_TIMESTAMP() - INTERVAL 30 DAY GROUP BY day"),
     query<{ id: string; reference: string; full_name: string; company_name: string | null; status: string; created_at: Date }>(
       "SELECT id, reference, full_name, company_name, status, created_at FROM enquiries ORDER BY created_at DESC LIMIT 8"),
@@ -41,6 +42,11 @@ export default async function Overview() {
     <>
       <AdminHeader title="Overview" description="Enquiries, services and recent activity at a glance."
         actions={<LinkButton href="/admin/content/services/new" primary><Plus className="size-4" />Add a service</LinkButton>} />
+      {openPrivacy > 0 && (
+        <Link href="/admin/privacy" className="mb-4 block border-l-2 border-gold-500 bg-gold-400/10 px-5 py-4 text-[14px] font-medium text-navy-900 hover:underline">
+          {openPrivacy} privacy {openPrivacy === 1 ? "request is" : "requests are"} waiting for a reply →
+        </Link>
+      )}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {stats.map((s) => (
           <Link key={s.l} href={s.href} className={`border bg-white p-4 transition-colors hover:border-steel-600 ${s.hot ? "border-gold-500" : "border-line"}`}>
