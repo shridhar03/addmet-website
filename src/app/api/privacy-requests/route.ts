@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomBytes, randomUUID } from "node:crypto";
 import { exec, isDbConfigured, one } from "@/lib/db/mysql";
 import { isAiAgent } from "@/lib/aiAgents";
+import { readText } from "@/lib/form-body";
 import { privacyRequestSchema } from "@/lib/privacy";
 import { clientIp, hashIp } from "@/lib/rate-limit";
 
@@ -16,10 +17,13 @@ export async function POST(req: Request) {
   }
   if (!isDbConfigured) return unavailable();
   if (!(req.headers.get("content-type") || "").includes("application/json")) return NextResponse.json({ error: "Invalid request" }, { status: 415 });
-  if (Number(req.headers.get("content-length") || 0) > 20_000) return NextResponse.json({ error: "Request is too long." }, { status: 413 });
 
   let raw: unknown;
-  try { raw = await req.json(); } catch { return NextResponse.json({ error: "Invalid request" }, { status: 400 }); }
+  try {
+    const body = await readText(req, 20_000);
+    if (body === null) return NextResponse.json({ error: "Request is too long." }, { status: 413 });
+    raw = JSON.parse(body);
+  } catch { return NextResponse.json({ error: "Invalid request" }, { status: 400 }); }
   const parsed = privacyRequestSchema.safeParse(raw);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
@@ -31,8 +35,11 @@ export async function POST(req: Request) {
 
   const ipHash = hashIp(clientIp(req.headers));
   try {
-    const r = await one<{ n: number }>("SELECT COUNT(*) AS n FROM privacy_requests WHERE ip_hash = ? AND created_at >= UTC_TIMESTAMP() - INTERVAL 15 MINUTE", [ipHash]);
-    if (Number(r?.n ?? 0) >= 5) return NextResponse.json({ error: "Too many requests. Please wait a few minutes, or email us." }, { status: 429 });
+    // Per visitor, plus a ceiling for the whole site because the visitor's address can be faked.
+    const r = await one<{ mine: number; day: number }>(
+      `SELECT COALESCE(SUM(ip_hash = ? AND created_at >= UTC_TIMESTAMP() - INTERVAL 15 MINUTE), 0) AS mine, COUNT(*) AS day
+         FROM privacy_requests WHERE created_at >= UTC_TIMESTAMP() - INTERVAL 1 DAY`, [ipHash]);
+    if (Number(r?.mine) >= 5 || Number(r?.day) >= 60) return NextResponse.json({ error: "Too many requests. Please wait a few minutes, or email us." }, { status: 429 });
     const reference = "PRV-" + randomBytes(4).toString("hex").toUpperCase();
     await exec(
       "INSERT INTO privacy_requests (id, reference, request_type, full_name, email, enquiry_reference, details, ip_hash) VALUES (?,?,?,?,?,?,?,?)",
