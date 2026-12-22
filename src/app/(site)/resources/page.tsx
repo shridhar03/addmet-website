@@ -5,7 +5,10 @@ import { getDocuments } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
-export const metadata = pageMetadata({ title: "Resources & Downloads", description: "Technical data sheets, brochures and documents from ADD MET Surface Technology.", path: "/resources" });
+// An empty page is kept out of search results until something is published.
+export async function generateMetadata() {
+  return pageMetadata({ title: "Resources & Downloads", description: "Technical data sheets and brochures for electroless nickel plating and surface coatings from ADD MET Surface Technology, Kolhapur.", path: "/resources", noindex: (await getDocuments()).length === 0 });
+}
 
 const size = (b: number | null) => (b ? (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.ceil(b / 1024)} KB`) : "");
 
@@ -30,8 +33,8 @@ export default async function ResourcesPage() {
                   {list.map((d) => (
                     <li key={d.id}>
                       <a href={d.url} target="_blank" rel="noopener" className="group flex items-center justify-between gap-6 py-5">
-                        <span><span className="block font-semibold text-navy-900 group-hover:text-steel-600">{d.title}</span>{d.description && <span className="mt-1 block text-[14px] text-ink/60">{d.description}</span>}</span>
-                        <span className="flex shrink-0 items-center gap-2 text-[13px] text-ink/50">{size(d.file_size_bytes)}<Download className="size-4 text-steel-600" aria-hidden /></span>
+                        <span><span className="block font-semibold text-navy-900 group-hover:text-steel-600">{d.title}</span>{d.description && <span className="mt-1 block text-[14px] text-ink/70">{d.description}</span>}</span>
+                        <span className="flex shrink-0 items-center gap-2 text-[13px] text-ink/70">{size(d.file_size_bytes)}<Download className="size-4 text-steel-600" aria-hidden /></span>
                       </a>
                     </li>
                   ))}

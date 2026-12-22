@@ -7,6 +7,7 @@ import { toCSV } from "../src/lib/admin/csv.ts";
 import { sniffFileType, slugify, enquirySchema } from "../src/lib/validation.ts";
 import { parseFields, storagePaths } from "../src/lib/admin/parse.ts";
 import { checkEmail, checkMobile } from "../src/lib/contact.ts";
+import { isAiAgent } from "../src/lib/aiAgents.ts";
 
 test("CSV escapes quotes/newlines and neutralises formulas", () => {
   const csv = toCSV([{ a: '=HYPERLINK("x")', b: 'he said "hi"\nbye', c: null }], ["a", "b", "c"]);
@@ -113,4 +114,12 @@ test("storagePaths finds uploaded files but ignores the site's own images", () =
   const fields = [{ name: "images", label: "", type: "images" }, { name: "before_after", label: "", type: "beforeafter" }] as Parameters<typeof storagePaths>[0];
   const row = { images: [{ src: "services/a.webp" }, { src: "/images/own.webp" }], before_after: { before: "services/b.jpg", after: "https://x.test/c.jpg" } };
   assert.deepEqual(storagePaths(fields, row), ["services/a.webp", "services/b.jpg"]);
+});
+
+test("AI agents are recognised, people and search engines are not", () => {
+  assert.ok(isAiAgent("Mozilla/5.0; compatible; GPTBot/1.2; +https://openai.com/gptbot"));
+  assert.ok(isAiAgent("Mozilla/5.0 (compatible; Claude-User/1.0)"));
+  assert.ok(!isAiAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/142.0 Safari/537.36"));
+  assert.ok(!isAiAgent("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"));
+  assert.ok(!isAiAgent(null));
 });

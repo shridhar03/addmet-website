@@ -2,6 +2,7 @@
 import { basePath, withBase } from "@/lib/basePath";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { onFirstInteraction } from "@/lib/firstInteraction";
 
 /**
  * Scroll-driven sequence of the Electroless Nickel Silicon Dioxide coating
@@ -37,12 +38,15 @@ export function ProcessScroll() {
     const ctx = cv.getContext("2d");
     if (!ctx) return;
     let loaded = false;
+    let near = false, moved = false;
+    // Phones fetch every second frame; the cross-fade hides the gaps and halves the download.
+    const every = window.innerWidth < 768 ? 2 : 1;
     let target = 0, current = 0, raf = 0, lastDrawn = -1;
 
     const load = () => {
-      if (loaded) return;
+      if (loaded || !near || !moved) return;
       loaded = true;
-      for (let i = 0; i < FRAMES; i++) {
+      for (let i = 0; i < FRAMES; i += every) {
         const img = new window.Image();
         img.decoding = "async";
         img.src = frameSrc(i);
@@ -50,9 +54,14 @@ export function ProcessScroll() {
         images.current[i] = img;
       }
     };
-    // start fetching frames shortly before the section comes into view
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && load(), { rootMargin: "120% 0px" });
-    io.observe(el);
+    // Fetch frames once the visitor starts moving towards the section, and only animate while it is close.
+    const io = new IntersectionObserver(([e]) => {
+      near = e.isIntersecting;
+      load();
+      cancelAnimationFrame(raf);
+      if (near) raf = requestAnimationFrame(tick);
+    }, { rootMargin: "120% 0px" });
+    const stopWaiting = onFirstInteraction(() => { moved = true; load(); });
 
     const nearest = (i: number) => {
       for (let d = 0; d < FRAMES; d++) {
@@ -63,8 +72,8 @@ export function ProcessScroll() {
       return null;
     };
     const draw = (pos: number) => {
-      const i = Math.floor(pos), f = pos - i;
-      const a = nearest(i), b = images.current[Math.min(i + 1, FRAMES - 1)];
+      const i = Math.floor(pos / every) * every, f = (pos - i) / every;
+      const a = nearest(i), b = images.current[i + every];
       if (!a) return;
       if (cv.width !== a.naturalWidth) { cv.width = a.naturalWidth; cv.height = a.naturalHeight; }
       ctx.globalAlpha = 1;
@@ -89,8 +98,8 @@ export function ProcessScroll() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    raf = requestAnimationFrame(tick);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+    io.observe(el);
+    return () => { io.disconnect(); stopWaiting(); cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
   }, [reduce]);
 
   const media = (
@@ -119,7 +128,7 @@ export function ProcessScroll() {
   }
 
   return (
-    <section ref={section} aria-labelledby="process-title" className="relative h-[420vh] bg-navy-950 text-white">
+    <section id="process" ref={section} aria-labelledby="process-title" className="relative h-[420vh] bg-navy-950 text-white">
       <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden">
         <div className="container-x relative grid w-full items-center gap-6 pt-16 md:grid-cols-[1.05fr_1fr] md:gap-12 md:pt-0 lg:gap-20">
           <div className="order-2 md:order-1">
@@ -150,7 +159,7 @@ function Steps({ active }: { active: number }) {
             <li
               key={s.k}
               aria-current={i === active ? "step" : undefined}
-              className={`border-l-2 pl-4 transition-all duration-500 md:pl-5 ${on ? "border-gold-400 opacity-100" : "border-white/15 opacity-40"} ${active !== -1 && !on ? "max-md:hidden" : ""}`}
+              className={`border-l-2 pl-4 transition-all duration-500 md:pl-5 ${on ? "border-gold-400 opacity-100" : "border-white/15 opacity-65"} ${active !== -1 && !on ? "max-md:hidden" : ""}`}
             >
               <p className="flex items-baseline gap-3 py-1.5">
                 <span className="font-mono text-[11px] text-gold-400">{s.k}</span>
