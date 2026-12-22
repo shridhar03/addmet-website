@@ -5,7 +5,7 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 
 const LogoScene = dynamic(() => import("./LogoScene"), { ssr: false, loading: () => <StaticLogo /> });
 
-/** Static fallback: while loading, without WebGL, or for reduced motion / data saver. */
+/** Static logo: until the 3D scene loads, on phones and low-power devices, without WebGL, or for reduced motion / data saver. */
 export function StaticLogo() {
   return (
     <div className="grid h-full w-full place-items-center md:justify-end md:pr-[8%]">
@@ -26,19 +26,23 @@ function canUseWebGL() {
 export function HeroVisual({ progress }: { progress: MutableRefObject<number> }) {
   const ref = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"static" | "3d">("static");
-  const [lowPower, setLowPower] = useState(false);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const conn = (navigator as any).connection;
-    if (reduce || conn?.saveData || !canUseWebGL()) return;
-    setLowPower((navigator.hardwareConcurrency || 4) <= 4 || window.innerWidth < 768);
-    const start = () => setMode("3d");
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-    if (w.requestIdleCallback) w.requestIdleCallback(start, { timeout: 1500 });
-    else setTimeout(start, 600);
+    // Phones and low-power devices keep the static logo: the 3D scene (three.js, ~600 KB of
+    // JavaScript and a WebGL context) costs seconds of main-thread time there.
+    const small = window.innerWidth < 768 || (navigator.hardwareConcurrency || 4) <= 4;
+    if (reduce || small || conn?.saveData || !canUseWebGL()) return;
+    // Load the 3D logo only once the visitor interacts, so it never delays the first paint
+    // or blocks the page while it is loading.
+    const events = ["pointermove", "pointerdown", "scroll", "keydown", "touchstart"] as const;
+    const start = () => { stop(); setMode("3d"); };
+    const stop = () => events.forEach((e) => window.removeEventListener(e, start));
+    events.forEach((e) => window.addEventListener(e, start, { once: true, passive: true }));
+    return stop;
   }, []);
 
   useEffect(() => {
@@ -50,7 +54,7 @@ export function HeroVisual({ progress }: { progress: MutableRefObject<number> })
 
   return (
     <div ref={ref} className="h-full w-full">
-      {mode === "3d" ? <LogoScene lowPower={lowPower} active={visible} progress={progress} /> : <StaticLogo />}
+      {mode === "3d" ? <LogoScene lowPower={false} active={visible} progress={progress} /> : <StaticLogo />}
     </div>
   );
 }

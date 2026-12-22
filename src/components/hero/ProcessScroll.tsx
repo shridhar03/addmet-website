@@ -46,12 +46,17 @@ export function ProcessScroll() {
         const img = new window.Image();
         img.decoding = "async";
         img.src = frameSrc(i);
-        img.onload = () => { if (i === 0 || Math.round(current) === i) lastDrawn = -1; };
+        img.onload = () => { if (i === 0 || Math.round(current) === i) { lastDrawn = -1; kick(); } };
         images.current[i] = img;
       }
     };
-    // start fetching frames shortly before the section comes into view
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && load(), { rootMargin: "120% 0px" });
+    // Fetch the frames (about 3.4 MB) only once the visitor has started scrolling and the
+    // section is near, never during the first page load.
+    let inView = false;
+    const io = new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      if (inView && window.scrollY > 0) { load(); kick(); }
+    }, { rootMargin: "50% 0px" });
     io.observe(el);
 
     const nearest = (i: number) => {
@@ -79,17 +84,22 @@ export function ProcessScroll() {
       target = Math.min(1, p / 0.78) * (FRAMES - 1);
       setFinalOpacity(Math.min(1, Math.max(0, (p - 0.74) / 0.16)));
       setStep(Math.min(STEPS.length - 1, Math.floor(p * STEPS.length * 0.999)));
+      if (inView && window.scrollY > 0) load();
+      kick();
     };
+    // The animation loop runs only while the section is near the screen and the frame is
+    // still catching up with the scroll position; otherwise it sleeps until the next scroll.
     const tick = () => {
+      raf = 0;
       current += (target - current) * 0.14; // eased catch-up = smooth scrubbing
       if (Math.abs(target - current) < 0.002) current = target;
       if (Math.abs(current - lastDrawn) > 0.001) { draw(current); lastDrawn = current; }
-      raf = requestAnimationFrame(tick);
+      if (inView && (current !== target || lastDrawn !== current)) raf = requestAnimationFrame(tick);
     };
+    function kick() { if (inView && !raf) raf = requestAnimationFrame(tick); }
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    raf = requestAnimationFrame(tick);
     return () => { io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
   }, [reduce]);
 

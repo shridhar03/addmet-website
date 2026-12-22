@@ -31,6 +31,9 @@ export function Hero() {
         const tl = gsap.timeline({ defaults: { ease: "expo.out" }, delay: introPlaying ? 2.7 : 0.2 });
         tl.from("[data-line] > span", { yPercent: 110, duration: 1.3, stagger: 0.09 })
           .from("[data-fade]", { opacity: 0, y: 18, duration: 1, stagger: 0.08 }, "-=0.9")
+          // The intro paragraph is the page's largest text (its LCP element): it slides in
+          // without fading, so the browser counts it as painted straight away.
+          .from("[data-rise]", { y: 18, duration: 1 }, "<")
           .from("[data-visual]", { opacity: 0, duration: 1.6 }, "-=1.2"); // opacity only: scaling would make R3F measure a shrunken canvas
       }, root);
     })();
@@ -59,7 +62,7 @@ export function Hero() {
             </span>
           ))}
         </h1>
-        <p data-fade className="mt-6 max-w-xl text-[16px] leading-relaxed text-white/75 sm:text-lg md:mt-8">
+        <p data-rise className="mt-6 max-w-xl text-[16px] leading-relaxed text-white/75 sm:text-lg md:mt-8">
           Engineering precision, performance, and protection through advanced surface technology solutions.
         </p>
         <div data-fade className="mt-8 flex flex-wrap gap-3 md:mt-10">

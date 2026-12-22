@@ -28,6 +28,8 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
 ];
 
+const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+
 // GitHub Pages build (npm run build:pages): a fully static export served from
 // https://<user>.github.io/addmet-website, without API routes or the admin panel.
 // The full site (admin, enquiries, uploads) runs as a Node.js app on Hostinger.
@@ -44,14 +46,26 @@ const nextConfig: NextConfig = {
   },
   experimental: { optimizePackageImports: ["lucide-react", "@react-three/drei"] },
   // Static hosts can't send custom headers, so they are only added on a server deployment.
-  ...(pages ? {} : { async headers() {
-    const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
-    return [
-      { source: "/(.*)", headers: securityHeaders },
-      { source: "/admin/:path*", headers: noindex },
-      { source: "/api/:path*", headers: noindex },
-    ];
-  } }),
+  ...(pages ? {} : {
+    async headers() {
+      return [
+        { source: "/(.*)", headers: securityHeaders },
+        // The admin panel and API stay out of search results; public pages are not affected.
+        { source: "/admin/:path*", headers: noindex },
+        { source: "/api/:path*", headers: noindex },
+        // Points AI agents at the site summary and the Markdown version of the home page.
+        {
+          source: "/",
+          headers: [{ key: "Link", value: '</llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown"' }],
+        },
+        // Images in /public change only with a deploy: let browsers keep them for 30 days.
+        {
+          source: "/:dir(images|process|brand)/:file*",
+          headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
+        },
+      ];
+    },
+  }),
 };
 
 export default nextConfig;
