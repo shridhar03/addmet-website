@@ -7,9 +7,9 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const statics = ["/", "/about", "/surface-treatments", "/products", "/industries", "/applications", "/technology", "/quality",
-    "/certifications", "/resources", "/contact", "/request-quote", "/privacy-policy", "/terms", "/shipping-returns"];
+    "/certifications", "/resources", "/contact", "/request-quote", "/privacy-policy", "/privacy-request", "/terms", "/shipping-returns"];
   const services = await getServices();
-  const legal = ["/privacy-policy", "/terms", "/shipping-returns"];
+  const legal = ["/privacy-policy", "/privacy-request", "/terms", "/shipping-returns"];
   return [
     ...statics.map((p) => ({
       url: absUrl(p),

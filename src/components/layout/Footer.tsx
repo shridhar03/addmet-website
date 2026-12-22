@@ -86,6 +86,7 @@ export function Footer({ products, contact }: { products: { slug: string; name: 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
             <Link href="/privacy-policy" className="inline-flex min-h-10 items-center hover:text-white">Privacy</Link>
             <Link href="/terms" className="inline-flex min-h-10 items-center hover:text-white">Terms</Link>
+            <Link href="/privacy-request" className="inline-flex min-h-10 items-center hover:text-white">Privacy request</Link>
             <a href="#main" className="inline-flex min-h-10 items-center gap-1.5 text-white/70 hover:text-gold-400">
               Back to top <ArrowUp aria-hidden className="size-3.5" />
             </a>

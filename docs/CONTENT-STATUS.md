@@ -33,6 +33,6 @@ Wording was corrected for grammar only. No figures or claims were added.
 | Inspection / testing methods (thickness, hardness, adhesion) | `/quality` | key `quality.process` |
 | Data sheets / brochures | `/resources`, treatment pages | Admin → Website content → Downloads |
 | Process parameters per treatment (hardness values, phosphorus %, tolerances) | treatment pages → "Available specifications" | Admin → Website content → Surface treatments |
-| Policy decisions: return window, dispatch time, quotation validity, data retention, liability | policy pages, marked **[to be confirmed]** | Edit `src/app/(site)/privacy-policy`, `terms`, `shipping-returns` |
+| Policy decisions: Grievance Officer name, retention period, liability wording | privacy notice, terms | See `docs/COMPLIANCE.md` |
 | Customer logos / testimonials | not shown (none were supplied) | add only with written customer permission |
 | Domain confirmation (`www.addmet.in` appears on the letterhead) | canonical URLs, sitemap | `NEXT_PUBLIC_SITE_URL` |

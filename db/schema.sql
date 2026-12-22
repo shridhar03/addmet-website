@@ -183,3 +183,22 @@ CREATE TABLE IF NOT EXISTS activity_logs (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY activity_logs_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------- requests about personal data (DPDP Act 2023: withdraw consent, access, correction, erasure, nomination, grievance) ----------
+CREATE TABLE IF NOT EXISTS privacy_requests (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  reference VARCHAR(20) NOT NULL,
+  request_type ENUM('withdraw','access','correct','erase','nominate','grievance') NOT NULL,
+  full_name VARCHAR(120) NOT NULL,
+  email VARCHAR(254) NOT NULL,
+  enquiry_reference VARCHAR(20) NULL,
+  details TEXT NULL,
+  status ENUM('open','done','declined') NOT NULL DEFAULT 'open',
+  outcome TEXT NULL,
+  resolved_at DATETIME NULL,
+  ip_hash CHAR(32) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY privacy_requests_reference (reference),
+  KEY privacy_requests_status (status, created_at),
+  KEY privacy_requests_ip (ip_hash, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -42,6 +42,3 @@ export function buildEnquiryText(get: Get, type: string, reference?: string) {
     mail: `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(plain)}`,
   };
 }
-
-/** Bump when the consent notice wording changes (stored with each enquiry, as DPDP Rules require proof of consent). */
-export const CONSENT_VERSION = "2026-12-16";

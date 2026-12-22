@@ -123,6 +123,20 @@ export async function deleteEnquiry(id: string): Promise<ActionState> {
   } catch (e) { return fail(errMsg(e)); }
 }
 
+/** Closes a person's data request and records what was done, as proof that it was handled. */
+export async function resolvePrivacyRequest(id: string, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const status = z.enum(["done", "declined"]).parse(fd.get("status"));
+    const outcome = z.string().trim().min(5, "Write what you did").max(2000).parse(fd.get("outcome"));
+    const { user } = await assertAdmin();
+    await exec("UPDATE privacy_requests SET status = ?, outcome = ?, resolved_at = UTC_TIMESTAMP() WHERE id = ? AND status = 'open'", [status, outcome, id]);
+    await logActivity(user.id, "resolve", "privacy_requests", id, { status });
+    revalidatePath("/admin/privacy");
+    revalidatePath("/admin");
+    return ok("Request closed");
+  } catch (e) { return fail(e instanceof z.ZodError ? e.issues[0].message : errMsg(e)); }
+}
+
 /**
  * For the live alerts. First call (cursor null) returns a starting point on the server's clock;
  * later calls return enquiries received after the cursor and move it forward.

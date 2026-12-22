@@ -7,6 +7,8 @@ import { toCSV } from "../src/lib/admin/csv.ts";
 import { sniffFileType, slugify, enquirySchema } from "../src/lib/validation.ts";
 import { parseFields, storagePaths } from "../src/lib/admin/parse.ts";
 import { checkEmail, checkMobile } from "../src/lib/contact.ts";
+import { privacyRequestSchema } from "../src/lib/privacy.ts";
+import { CONSENT_VERSION, consentNotice, NOTICE_LANGS } from "../src/content/consent.ts";
 
 test("CSV escapes quotes/newlines and neutralises formulas", () => {
   const csv = toCSV([{ a: '=HYPERLINK("x")', b: 'he said "hi"\nbye', c: null }], ["a", "b", "c"]);
@@ -113,4 +115,22 @@ test("storagePaths finds uploaded files but ignores the site's own images", () =
   const fields = [{ name: "images", label: "", type: "images" }, { name: "before_after", label: "", type: "beforeafter" }] as Parameters<typeof storagePaths>[0];
   const row = { images: [{ src: "services/a.webp" }, { src: "/images/own.webp" }], before_after: { before: "services/b.jpg", after: "https://x.test/c.jpg" } };
   assert.deepEqual(storagePaths(fields, row), ["services/a.webp", "services/b.jpg"]);
+});
+
+test("privacy request form: valid requests pass, vague ones are refused", () => {
+  const base = { requestType: "erase", fullName: "Asha Patil", email: "ASHA@Example.com" };
+  const ok = privacyRequestSchema.safeParse(base);
+  assert.ok(ok.success && ok.data.email.endsWith("@example.com"));
+  assert.ok(!privacyRequestSchema.safeParse({ ...base, requestType: "other" }).success);
+  assert.ok(!privacyRequestSchema.safeParse({ ...base, requestType: "correct", details: "" }).success, "a correction needs details");
+  assert.ok(!privacyRequestSchema.safeParse({ ...base, enquiryReference: "x' OR 1=1" }).success);
+});
+
+test("consent notice: every language states the same parts and the version fits the database column", () => {
+  const keys = Object.keys(consentNotice.en).sort();
+  for (const { code } of NOTICE_LANGS) {
+    assert.deepEqual(Object.keys(consentNotice[code]).sort(), keys);
+    assert.ok(Object.values(consentNotice[code]).every((v) => v.trim().length > 3));
+    assert.ok(`${CONSENT_VERSION}-${code}`.length <= 40);
+  }
 });

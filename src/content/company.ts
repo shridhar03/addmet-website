@@ -29,6 +29,8 @@ export const company = {
   email: "addmetindia@gmail.com",
   website: "www.addmet.in",
   gstin: "27EXAPK7553M1ZX",
+  /** Name shown in the privacy notice. Leave empty until ADD MET names the person. */
+  grievanceOfficer: "",
 } as const;
 
 export const about = {
