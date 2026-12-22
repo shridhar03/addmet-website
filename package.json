@@ -4,13 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/embed-sql.mjs",
     "build": "next build",
     "build:pages": "bash scripts/build-pages.sh",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-strip-types tests/*.test.ts",
-    "seed:generate": "npx --yes tsx scripts/generate-seed.ts",
+    "seed:generate": "npx --yes tsx scripts/generate-seed.ts && node scripts/embed-sql.mjs",
     "test:db": "node --test --experimental-strip-types tests/db/*.test.ts",
     "db:setup": "node --experimental-strip-types scripts/db-setup.ts",
     "admin": "node --experimental-strip-types scripts/admin.ts"

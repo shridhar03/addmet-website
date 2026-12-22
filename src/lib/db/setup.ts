@@ -1,7 +1,6 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import mysql from "mysql2/promise";
 import { isDbConfigured } from "./mysql";
+import { SCHEMA_SQL as schema, SEED_SQL as seed } from "./sql.generated";
 
 /**
  * Creates the tables and starter content when the server starts (idempotent: CREATE TABLE IF NOT
@@ -9,8 +8,6 @@ import { isDbConfigured } from "./mysql";
  */
 export async function ensureSchema(): Promise<void> {
   if (!isDbConfigured) return;
-  const dir = path.join(process.cwd(), "db");
-  const [schema, seed] = await Promise.all([readFile(path.join(dir, "schema.sql"), "utf8"), readFile(path.join(dir, "seed.sql"), "utf8")]);
   const c = await mysql.createConnection({
     host: process.env.DB_HOST || "127.0.0.1", port: Number(process.env.DB_PORT || 3306),
     user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME,
