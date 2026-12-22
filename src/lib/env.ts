@@ -4,7 +4,11 @@
 const defaultSiteUrl = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1"
   ? "https://shridhar03.github.io/addmet-website"
   : "http://localhost:3000";
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || defaultSiteUrl).replace(/\/$/, "");
+// The site first ran on a misspelled domain. A NEXT_PUBLIC_SITE_URL that still names it is read as
+// the current domain, so pages never point search engines at the retired address.
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || defaultSiteUrl)
+  .replace("addmetsurfacetechnolgy.com", "addmetsurfacetechnology.com")
+  .replace(/\/$/, "");
 
 /**
  * Absolute URL for a page path. The static export uses trailing slashes

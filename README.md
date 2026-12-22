@@ -11,7 +11,7 @@ Production website for **ADD MET Surface Technology**, Plot No. D-12, MIDC Shiro
 | Frontend | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4, Framer Motion, GSAP, Three.js / React Three Fiber, Lucide |
 | Backend | Next.js server on Hostinger, MySQL, files on the Hostinger disk |
 | Admin login | Password (scrypt) + mandatory 2FA (authenticator app, TOTP) |
-| Hosting | Hostinger Node.js (www.addmetsurfacetechnolgy.com); static copy on GitHub Pages |
+| Hosting | Hostinger Node.js (www.addmetsurfacetechnology.com); static copy on GitHub Pages |
 
 > Deployment, the admin account tools and the security model are in `docs/DEPLOYMENT.md`.
 

@@ -5,7 +5,7 @@ import { siteUrl } from "../env.ts";
  * published cards both read these values, so they can't contradict each other.
  */
 export const mcpServer = {
-  name: "com.addmetsurfacetechnolgy/website",
+  name: "com.addmetsurfacetechnology/website",
   title: "ADD MET Surface Technology",
   version: "1.0.0",
   description: "Read-only facts about ADD MET's metal surface treatments and how to contact the company.",
