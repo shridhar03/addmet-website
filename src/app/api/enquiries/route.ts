@@ -3,6 +3,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { enquirySchema, ATTACHMENT_MAX_BYTES, ATTACHMENT_TYPES, sniffFileType } from "@/lib/validation";
 import { exec, isDbConfigured, toJson } from "@/lib/db/mysql";
 import { clientIp, hashIp, isRateLimited } from "@/lib/rate-limit";
+import { readFormData } from "@/lib/form-body";
 import { removeStored, saveUpload } from "@/lib/storage";
 
 export const runtime = "nodejs";
@@ -15,12 +16,10 @@ export async function POST(req: Request) {
   }
   const ct = req.headers.get("content-type") || "";
   if (!ct.includes("multipart/form-data")) return NextResponse.json({ error: "Invalid request" }, { status: 415 });
-  if (Number(req.headers.get("content-length") || 0) > ATTACHMENT_MAX_BYTES + 200_000) {
-    return NextResponse.json({ error: "Upload is too large (max 10 MB)." }, { status: 413 });
-  }
 
-  let form: FormData;
-  try { form = await req.formData(); } catch { return NextResponse.json({ error: "Invalid form data" }, { status: 400 }); }
+  let form: FormData | null;
+  try { form = await readFormData(req, ATTACHMENT_MAX_BYTES + 200_000); } catch { return NextResponse.json({ error: "Invalid form data" }, { status: 400 }); }
+  if (!form) return NextResponse.json({ error: "Upload is too large (max 10 MB)." }, { status: 413 });
 
   const raw = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string"));
   const parsed = enquirySchema.safeParse(raw);
