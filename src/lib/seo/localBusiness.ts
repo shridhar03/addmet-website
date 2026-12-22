@@ -1,4 +1,5 @@
 import { company } from "@/content/company";
+import { profiles } from "@/content/profiles";
 import { serviceArea, serviceAreaRegions, treatmentSeo } from "@/content/seo";
 import { absUrl, siteUrl } from "@/lib/env";
 
@@ -23,6 +24,7 @@ export function localBusinessLd(contact: Contact, services: ServiceRef[]) {
     description:
       "Chemical (electroless) nickel plating and advanced surface coatings at MIDC Shiroli, Kolhapur: nickel PTFE, black electroless nickel, ENLUBE, nickel carbide, nickel silicon dioxide, stainless steel passivation and mechanical surface treatment.",
     url: absUrl("/"),
+    sameAs: profiles,
     logo: `${siteUrl}/brand/addmet-logo.svg`,
     image: `${siteUrl}/images/mould-cavity-coated.webp`,
     email: contact.email,
