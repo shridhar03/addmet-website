@@ -31,6 +31,14 @@ CREATE TABLE IF NOT EXISTS admin_mfa_factors (
   CONSTRAINT admin_mfa_admin_fk FOREIGN KEY (admin_id) REFERENCES admin_users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Wrong 6-digit codes per admin (all sign-ins together), so codes can't be guessed by signing in again and again.
+CREATE TABLE IF NOT EXISTS admin_mfa_limits (
+  admin_id CHAR(36) NOT NULL PRIMARY KEY,
+  failures INT NOT NULL DEFAULT 0,
+  locked_until DATETIME NULL,
+  CONSTRAINT admin_mfa_limits_admin_fk FOREIGN KEY (admin_id) REFERENCES admin_users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- id = SHA-256 of the cookie token, so a database leak doesn't hand out live sessions.
 -- aal 1 = password checked, waiting for the 6-digit code; aal 2 = fully signed in.
 CREATE TABLE IF NOT EXISTS admin_sessions (

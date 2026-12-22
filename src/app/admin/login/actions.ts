@@ -4,6 +4,7 @@ import { exec, isDbConfigured, one } from "@/lib/db/mysql";
 import { dummyHash, verifyPassword } from "@/lib/auth/password";
 import { checkCode, enrollmentFor, listFactors, startEnrollment, type Enrollment } from "@/lib/auth/mfa";
 import { endSession, getSession, startSession, upgradeSession } from "@/lib/auth/session";
+import { claimCodeTry, claimPasswordTry, clearCodeTries, clearPasswordTries, isPaused, LOCK_MINUTES, MAX_FAILS } from "@/lib/auth/limits";
 import { clientIp, hashIp } from "@/lib/rate-limit";
 import { logActivity } from "@/lib/audit";
 
@@ -13,10 +14,13 @@ export type LoginState =
   | { step: "mfa-enroll"; enrollment: Enrollment; error?: string }
   | { step: "done" };
 
-const MAX_FAILS = 5, LOCK_MINUTES = 15, IP_MAX = 20;
+const IP_MAX = 20;
 const TOO_MANY = `Too many attempts. Please wait ${LOCK_MINUTES} minutes and try again.`;
 
-type AdminRow = { id: string; email: string; password_hash: string; failed_attempts: number; locked: number };
+// The same words for a wrong password, an unknown email and a locked account, so the form never reveals which emails are admins.
+const WRONG = `Invalid email or password. After ${MAX_FAILS} wrong tries, sign-in pauses for ${LOCK_MINUTES} minutes.`;
+
+type AdminRow = { id: string; email: string; password_hash: string };
 
 export async function signInWithPassword(_prev: LoginState, fd: FormData): Promise<LoginState> {
   if (!isDbConfigured) return { step: "password", error: "The database is not configured yet." };
@@ -28,27 +32,18 @@ export async function signInWithPassword(_prev: LoginState, fd: FormData): Promi
   if (Number(recent?.n) >= IP_MAX) return { step: "password", error: TOO_MANY };
 
   const u = await one<AdminRow>(
-    "SELECT id, email, password_hash, failed_attempts, (locked_until IS NOT NULL AND locked_until > UTC_TIMESTAMP()) AS locked FROM admin_users WHERE email = ?", [email]);
+    "SELECT id, email, password_hash FROM admin_users WHERE email = ?", [email]);
+  const allowed = u ? await claimPasswordTry(u.id) : false;
   const ok = await verifyPassword(password, u?.password_hash ?? (await dummyHash()));
 
-  if (u && Number(u.locked)) return { step: "password", error: TOO_MANY, email };
-  if (!u || !ok) {
+  if (!u || !allowed || !ok) {
     await exec("INSERT INTO login_attempts (ip_hash) VALUES (?)", [ip]);
-    if (u) {
-      const fails = u.failed_attempts + 1;
-      await exec(
-        fails >= MAX_FAILS
-          ? "UPDATE admin_users SET failed_attempts = 0, locked_until = UTC_TIMESTAMP() + INTERVAL 15 MINUTE WHERE id = ?"
-          : "UPDATE admin_users SET failed_attempts = failed_attempts + 1 WHERE id = ?",
-        [u.id],
-      );
-      if (fails >= MAX_FAILS) await logActivity(u.id, "account_locked", "admin_users", u.id);
-    }
+    if (u && allowed && (await isPaused("password", u.id))) await logActivity(u.id, "account_locked", "admin_users", u.id);
     await exec("DELETE FROM login_attempts WHERE created_at < UTC_TIMESTAMP() - INTERVAL 1 DAY").catch(() => undefined);
-    return { step: "password", error: "Invalid email or password.", email };
+    return { step: "password", error: WRONG, email };
   }
 
-  await exec("UPDATE admin_users SET failed_attempts = 0, locked_until = NULL WHERE id = ?", [u.id]);
+  await clearPasswordTries(u.id);
   const hasDevice = (await listFactors(u.id)).some((f) => f.verified === 1);
   if (hasDevice) { await startSession(u.id, 1); return { step: "mfa-verify" }; }
   // First sign-in: set up the authenticator app before anything else.
@@ -65,16 +60,22 @@ export async function verifySecondFactor(_prev: LoginState, fd: FormData): Promi
     s.pending_factor_id ? { step: "mfa-enroll", enrollment: await enrollmentFor(s.pending_factor_id, s.email), error } : { step: "mfa-verify", error };
   if (!/^\d{6}$/.test(code)) return await retry("Enter the 6-digit code from your authenticator app.");
 
+  if (!(await claimCodeTry(s.admin_id))) {
+    await endSession();
+    return { step: "password", error: TOO_MANY };
+  }
   if (await checkCode(s.admin_id, code, s.pending_factor_id)) {
+    await clearCodeTries(s.admin_id);
     await exec("UPDATE admin_users SET last_login_at = UTC_TIMESTAMP() WHERE id = ?", [s.admin_id]);
     await logActivity(s.admin_id, s.pending_factor_id ? "mfa_enrolled" : "sign_in", "admin_users", s.admin_id);
     await upgradeSession(s);
     return { step: "done" };
   }
-  await exec("UPDATE admin_sessions SET mfa_failures = mfa_failures + 1 WHERE id = ?", [s.id]);
-  if (s.mfa_failures + 1 >= MAX_FAILS) {
+  if (await isPaused("code", s.admin_id)) {
+    // Someone got the password right and the code wrong too often: worth showing in the activity log.
+    await logActivity(s.admin_id, "wrong_2fa_codes", "admin_users", s.admin_id);
     await endSession();
-    return { step: "password", error: "Too many wrong codes. Please sign in again." };
+    return { step: "password", error: `Too many wrong codes. Please wait ${LOCK_MINUTES} minutes and sign in again.` };
   }
   return await retry("That code didn't work. Check the time on your phone and try the newest code.");
 }

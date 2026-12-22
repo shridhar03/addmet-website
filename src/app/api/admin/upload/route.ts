@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { assertAdmin } from "@/lib/auth/admin";
 import { sniffFileType } from "@/lib/validation";
+import { readFormData } from "@/lib/form-body";
 import { saveUpload } from "@/lib/storage";
 import { logActivity } from "@/lib/audit";
 
@@ -12,9 +13,9 @@ const ALLOWED: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png
 export async function POST(req: Request) {
   let admin;
   try { admin = await assertAdmin(); } catch { return NextResponse.json({ error: "Please sign in again." }, { status: 401 }); }
-  if (Number(req.headers.get("content-length") || 0) > MAX + 100_000) return NextResponse.json({ error: "Max file size is 10 MB" }, { status: 413 });
-  let fd: FormData;
-  try { fd = await req.formData(); } catch { return NextResponse.json({ error: "Invalid upload" }, { status: 400 }); }
+  let fd: FormData | null;
+  try { fd = await readFormData(req, MAX + 100_000); } catch { return NextResponse.json({ error: "Invalid upload" }, { status: 400 }); }
+  if (!fd) return NextResponse.json({ error: "Max file size is 10 MB" }, { status: 413 });
   const file = fd.get("file");
   if (!(file instanceof File) || file.size === 0) return NextResponse.json({ error: "No file" }, { status: 400 });
   if (file.size > MAX) return NextResponse.json({ error: "Max file size is 10 MB" }, { status: 413 });
