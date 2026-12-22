@@ -3,7 +3,7 @@ import Image from "next/image";
 import { PageHeader, SectionHeading } from "@/components/ui/Section";
 import { Reveal, ImageReveal } from "@/components/motion/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
-import { about, company, selectionFactors } from "@/content/company";
+import { about, company, founder, selectionFactors } from "@/content/company";
 import { getContent } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 
@@ -27,6 +27,16 @@ export default async function AboutPage() {
           <div className="grid gap-4">
             <ImageReveal className="relative aspect-[4/3]"><Image src={withBase("/images/mould-blocks-coated.webp")} alt="Coated mould blocks" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" /></ImageReveal>
             <ImageReveal className="relative aspect-[4/3]"><Image src={withBase("/images/flange-ring-coated.webp")} alt="Coated flange ring" fill sizes="(min-width:1024px) 40vw, 100vw" className="object-cover" /></ImageReveal>
+          </div>
+        </div>
+      </section>
+      <section className="border-t border-line bg-white py-24">
+        <div className="container-x grid items-center gap-10 md:grid-cols-[300px_1fr] md:gap-16">
+          <ImageReveal className="relative aspect-[3/4] w-full max-w-[300px]"><Image src={founder.photo.src} alt={founder.photo.alt} fill sizes="300px" className="object-cover" /></ImageReveal>
+          <div>
+            <SectionHeading eyebrow="Our Founder" title={founder.name} />
+            <Reveal delay={0.2}><p className="mt-3 text-lg font-medium text-steel-600">{founder.qualification}</p></Reveal>
+            <Reveal delay={0.35} className="prose-am mt-6 max-w-2xl text-[17px]">{founder.paragraphs.map((p) => <p key={p.slice(0, 32)}>{p}</p>)}</Reveal>
           </div>
         </div>
       </section>
