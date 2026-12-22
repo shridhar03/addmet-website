@@ -12,7 +12,7 @@ export const catalogCategories: CatalogCategory[] = [
   { slug: "finishing", name: "Surface finishing treatments" },
 ];
 
-const categoryOf: Record<string, string> = {
+export const categoryOf: Record<string, string> = {
   "chemical-nickel": "electroless-nickel",
   "electroless-nickel-carbide": "electroless-nickel",
   "black-electroless-nickel": "electroless-nickel",
@@ -23,16 +23,22 @@ const categoryOf: Record<string, string> = {
   "mechanical-surface-treatment": "finishing",
 };
 
-export type CatalogProduct = Treatment & { category: CatalogCategory; href: string };
+export type CatalogProduct = Omit<Treatment, "category"> & { category: CatalogCategory; href: string };
 
-export const catalog: CatalogProduct[] = treatments
-  .slice()
-  .sort((a, b) => a.sortOrder - b.sortOrder)
-  .map((t) => ({
-    ...t,
-    category: catalogCategories.find((c) => c.slug === categoryOf[t.slug]) ?? catalogCategories[0],
-    href: `/products/${t.slug}`,
-  }));
+/** Turns surface treatments (built-in or from the admin database) into catalogue products. */
+export function toCatalog(list: Treatment[]): CatalogProduct[] {
+  return list
+    .slice()
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((t) => ({
+      ...t,
+      category: catalogCategories.find((c) => c.slug === (t.category ?? categoryOf[t.slug])) ?? catalogCategories[0],
+      href: `/products/${t.slug}`,
+    }));
+}
+
+/** Built-in catalogue. Pages should prefer getCatalog() (src/lib/data/catalog.ts), which follows the admin panel. */
+export const catalog: CatalogProduct[] = toCatalog(treatments);
 
 export const getCatalogProduct = (slug: string) => catalog.find((p) => p.slug === slug) ?? null;
 

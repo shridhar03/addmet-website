@@ -22,6 +22,8 @@ export type Treatment = {
   /** Optional before/after photo pair of the same component, shown as a comparison slider. */
   beforeAfter?: { before: string; after: string; alt: string; caption?: string; illustration?: boolean };
   sortOrder: number;
+  /** Catalogue group slug (see catalog.ts). Set for services managed in the admin panel. */
+  category?: string;
 };
 
 export const treatments: Treatment[] = [

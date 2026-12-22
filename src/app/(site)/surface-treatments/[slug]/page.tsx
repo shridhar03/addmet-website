@@ -87,7 +87,7 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
       <section className="py-20 sm:py-24">
         <div className="container-x grid gap-14 lg:grid-cols-[1.3fr_1fr]">
           <div className="grid gap-16">
-            <Reveal>
+            <Reveal immediate>
               <p className="eyebrow text-steel-600">Overview & process</p>
               <div className="prose-am mt-6 text-[17px]">{s.overview.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}</div>
             </Reveal>
@@ -129,7 +129,7 @@ export default async function TreatmentPage({ params }: { params: Promise<{ slug
               {relatedDocs.length ? (
                 <ul className="mt-4 grid gap-2">{relatedDocs.map((d) => <li key={d.id}><a href={d.url} target="_blank" rel="noopener" className="flex items-center gap-2 text-[15px] text-navy-900 hover:text-steel-600"><FileText className="size-4" aria-hidden />{d.title}</a></li>)}</ul>
               ) : (
-                <p className="mt-3 text-[14px] text-ink/60">Technical data sheets are available on request. <Link href="/resources" className="underline">Resources</Link></p>
+                <p className="mt-3 text-[14px] text-ink/70">Technical data sheets are available on request. <Link href="/resources" className="underline">Resources</Link></p>
               )}
             </div>
           </aside>

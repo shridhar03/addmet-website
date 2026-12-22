@@ -1,43 +1,25 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createServerClient } from "@supabase/ssr";
 
 /**
- * Refreshes the Supabase session cookie and redirects anonymous visitors away
- * from /admin. Authorization (is the user THE admin?) is enforced server-side
- * in requireAdmin() and by RLS — this is only the first gate.
+ * Home page: an AI agent that asks for text/markdown gets the Markdown version (/index.md).
+ *
+ * Admin: sends visitors without an admin session cookie to the sign-in page.
+ * This is only a convenience: the real check (valid session that passed 2FA)
+ * runs on the server in requireAdmin() for every admin page, action and route.
  */
-export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request });
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  const isPublicAdminPath = path === "/admin/login" || path === "/admin/reset-password" || path === "/admin/update-password";
-
-  if (!url || !key) {
-    if (path.startsWith("/admin") && !isPublicAdminPath) return NextResponse.redirect(new URL("/admin/login", request.url));
-    return response;
+  if (path === "/") {
+    const accept = request.headers.get("accept") || "";
+    return /\btext\/markdown\b/i.test(accept) ? NextResponse.rewrite(new URL("/index.md", request.url)) : NextResponse.next();
   }
-
-  const supabase = createServerClient(url, key, {
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll: (list) => {
-        list.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
-        list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-      },
-    },
-  });
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (path.startsWith("/admin") && !isPublicAdminPath && !user) {
+  if (path === "/admin/login" || path === "/admin/signout" || path === "/admin/setup") return NextResponse.next();
+  if (!request.cookies.get("am_admin")) {
     const login = new URL("/admin/login", request.url);
-    login.searchParams.set("next", path);
+    if (path !== "/admin") login.searchParams.set("next", path);
     return NextResponse.redirect(login);
   }
-  return response;
+  return NextResponse.next();
 }
 
-export const config = {
-  matcher: ["/admin/:path*", "/account/:path*", "/auth/:path*"],
-};
+export const config = { matcher: ["/", "/admin/:path*"] };

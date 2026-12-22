@@ -1,26 +1,22 @@
 import { LegalPage } from "@/components/legal/LegalPage";
-import { company } from "@/content/company";
+import { getContact } from "@/lib/data/public";
 import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = pageMetadata({ title: "Shipping and Returns Policy", description: "Shipping, returns, cancellation and refund policy for ADD MET Surface Technology orders and coated components.", path: "/shipping-returns" });
+export const revalidate = 300;
+export const metadata = pageMetadata({ title: "Delivery and Returns", description: "How delivery and problems with coated components are handled at ADD MET Surface Technology, Kolhapur.", path: "/shipping-returns" });
 
-export default function Page() {
+export default async function Page() {
+  const contact = await getContact();
   return (
-    <LegalPage title="Shipping and Returns Policy" updated="10 December 2026">
-      <h2>Shipping</h2>
-      <ul>
-        <li>We ship within India. Shipping charges, where applicable, are shown at checkout before payment.</li>
-        <li>Orders are dispatched within [to be confirmed] business days of payment verification.</li>
-        <li>Tracking details are shared by email once dispatched.</li>
-      </ul>
-      <h2>Cancellations</h2>
-      <p>You may cancel an order before it is dispatched by emailing <a href={`mailto:${company.email}`}>{company.email}</a> with your order number.</p>
-      <h2>Returns</h2>
-      <p>Returns are accepted within [to be confirmed] days of delivery for items that are damaged in transit or not as described. Custom or made-to-order items [to be confirmed].</p>
-      <h2>Refunds</h2>
-      <p>Approved refunds are issued to the original payment method through Razorpay within [to be confirmed] business days.</p>
-      <h2>Coating services</h2>
-      <p>Surface treatment services on customer-supplied components are governed by the quotation and terms agreed for that job.</p>
+    <LegalPage title="Delivery and Returns" updated="22 December 2026">
+      <p>We coat components that customers send us. We do not sell or take payment on this website, so there are no online orders to cancel, return or refund.</p>
+      <h2>Delivery</h2>
+      <p>Transport of your components to and from our works, the completion date and any charges are agreed in the written quotation for each job.</p>
+      <h2>If there is a problem with coated parts</h2>
+      <p>
+        Tell us as soon as you notice it, with your job or invoice number and photographs, at <a href={`mailto:${contact.email}`}>{contact.email}</a> or <a href={`tel:${contact.phone.replace(/[^+0-9]/g, "")}`}>{contact.phone}</a>.
+        Please keep the parts so that we can inspect them. We settle the matter under the quotation agreed for that job and Indian law.
+      </p>
     </LegalPage>
   );
 }

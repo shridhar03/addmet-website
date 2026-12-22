@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/admin";
 import { getResource } from "@/lib/admin/resources";
-import { AdminHeader } from "@/components/admin/ui";
+import { getRow } from "@/lib/admin/rows";
+import { AdminHeader, LinkButton } from "@/components/admin/ui";
 import { ResourceForm } from "@/components/admin/ResourceForm";
 import { saveResource } from "../../../../actions";
 
@@ -11,18 +12,18 @@ export default async function ResourceEdit({ params }: { params: Promise<{ key: 
   const res = getResource(key);
   if (!res) notFound();
   const id = decodeURIComponent(rawId);
-  const { supabase } = await requireAdmin();
+  await requireAdmin();
   let value: Record<string, unknown> = {};
   if (id !== "new") {
-    const { data } = await supabase.from(res.table).select("*").eq(res.idField, id).maybeSingle();
-    if (!data) notFound();
-    value = data;
+    const row = await getRow(res, id);
+    if (!row) notFound();
+    value = row;
   }
   return (
     <>
       <p className="mb-2 text-[13px]"><Link href={`/admin/content/${key}`} className="text-steel-600 hover:underline">← {res.label}</Link></p>
-      <AdminHeader title={id === "new" ? `New ${res.singular}` : `Edit ${res.singular}`} />
-      <ResourceForm fields={res.fields} value={value} action={saveResource.bind(null, key, id === "new" ? null : id)} />
+      <AdminHeader title={id === "new" ? `New ${res.singular}` : `Edit ${res.singular}`} actions={key === "services" && id !== "new" && typeof value.slug === "string" ? <LinkButton href={`/products/${value.slug}`}>View on website</LinkButton> : undefined} />
+      <ResourceForm fields={res.fields} value={value} action={saveResource.bind(null, key, id === "new" ? null : id)} isNew={id === "new"} />
     </>
   );
 }

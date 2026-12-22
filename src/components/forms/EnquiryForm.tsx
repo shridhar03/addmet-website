@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/Button";
 import { company } from "@/content/company";
 import Link from "next/link";
 import { isStaticExport } from "@/lib/basePath";
-import { buildEnquiryText, CONSENT_VERSION, MATERIALS, PURPOSES } from "@/lib/enquiryMessage";
+import { buildEnquiryText, MATERIALS, PURPOSES } from "@/lib/enquiryMessage";
+import { CONSENT_VERSION, consentNotice, NOTICE_LANGS, type NoticeLang } from "@/content/consent";
 import { checkEmail, checkMobile } from "@/lib/contact";
 import { WhatsAppPreview } from "./WhatsAppPreview";
 
@@ -25,8 +26,19 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
   const [fileName, setFileName] = useState("");
   const [fallback, setFallback] = useState<{ mail: string; wa: string; text: string } | null>(null);
   const [waAfter, setWaAfter] = useState("");
+  const [lang, setLang] = useState<NoticeLang>("en");
+  const notice = consentNotice[lang];
+  const consentBox = useRef<HTMLInputElement>(null);
   const startedAt = useRef(0);
   useEffect(() => { startedAt.current = Date.now(); }, []);
+
+  /** Agreement covers the wording that was on screen, so switching language asks for it again. */
+  function changeLang(l: NoticeLang) {
+    if (l === lang) return;
+    setLang(l);
+    if (consentBox.current) consentBox.current.checked = false;
+    setErrors((prev) => ({ ...prev, consent: undefined }));
+  }
 
   function validate(fd: FormData): Errors {
     const e: Errors = {};
@@ -40,7 +52,7 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
     const mob = checkMobile(phone);
     if (!mob.ok) e.phone = mob.error;
     if (msg.length < 10) e.message = "Please add a few more details (10+ characters)";
-    if (fd.get("consent") !== "yes") e.consent = "Please agree so we can use your details to reply";
+    if (fd.get("consent") !== "yes") e.consent = notice.error;
     const file = fd.get("attachment");
     if (file instanceof File && file.size > 0) {
       if (file.size > 10 * 1024 * 1024) e.attachment = "File must be 10 MB or smaller";
@@ -74,7 +86,7 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
     fd.set("enquiryType", type);
     fd.set("startedAt", String(startedAt.current));
     fd.set("sourcePage", window.location.pathname);
-    fd.set("consentVersion", CONSENT_VERSION);
+    fd.set("consentVersion", `${CONSENT_VERSION}-${lang}`);
     const file = fd.get("attachment");
     const get = (k: string) => (k === "hasAttachment" ? (file instanceof File && file.size > 0 ? "1" : "") : String(fd.get(k) || "").trim());
 
@@ -221,15 +233,26 @@ export function EnquiryForm({ type = "general", interests, defaultInterest = "",
       </div>
       )}
       {state === "error" && <p role="alert" className="border-l-2 border-red-700 bg-red-50 px-4 py-3 text-[14px] text-red-800">{message}</p>}
-      {/* DPDP Act 2023 consent notice: what we collect, why, and how to withdraw. The box starts unticked. */}
-      <div>
-        <label className="flex items-start gap-3 text-[14px] leading-relaxed text-ink/90">
-          <input type="checkbox" name="consent" value="yes" className="mt-1 size-[18px] shrink-0 accent-navy-900" {...aria("consent")} />
-          <span>
-            I agree that ADD MET Surface Technology may use my name, contact details and requirement only to reply to this enquiry and send a quotation.
-            {isStaticExport ? " The enquiry is sent through WhatsApp (or email if I choose)." : " A copy may also be sent through WhatsApp if I choose."}{" "}
-            I can withdraw consent or ask for my data to be deleted at any time by writing to <a href={`mailto:${company.email}`} className="underline">{company.email}</a>. See the <Link href="/privacy-policy" className="underline">privacy notice</Link>.
-          </span>
+      {/* DPDP Act 2023 consent notice, in the reader's language. The box starts unticked. */}
+      <div className="rounded-[6px] border border-line bg-mist p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p lang={lang} className="text-[14px] font-semibold text-navy-900">{notice.title}</p>
+          <div role="group" aria-label="Notice language" className="flex gap-1">
+            {NOTICE_LANGS.map((l) => (
+              <button key={l.code} type="button" lang={l.code} aria-pressed={lang === l.code} onClick={() => changeLang(l.code)}
+                className={`min-h-9 rounded-[3px] px-2.5 text-[13px] font-medium ${lang === l.code ? "bg-navy-900 text-white" : "text-ink/80 hover:bg-white"}`}>{l.label}</button>
+            ))}
+          </div>
+        </div>
+        <div lang={lang} className="mt-2 grid gap-1.5 text-[14px] leading-relaxed text-ink/90">
+          <p>{notice.collect}</p>
+          <p>{notice.why}</p>
+          <p>{notice.rights} <Link href="/privacy-request" target="_blank" className="underline">{notice.withdraw}</Link>, <a href={`mailto:${company.email}`} className="underline">{company.email}</a>.</p>
+          <p>{notice.complain} {notice.otherLangs} <Link href="/privacy-policy" target="_blank" className="underline">{notice.full}</Link>.</p>
+        </div>
+        <label lang={lang} className="mt-4 flex items-start gap-3 text-[14px] font-medium leading-relaxed text-ink">
+          <input ref={consentBox} type="checkbox" name="consent" value="yes" className="mt-1 size-[18px] shrink-0 accent-navy-900" {...aria("consent")} />
+          <span>{notice.agree}</span>
         </label>
         {err("consent")}
       </div>

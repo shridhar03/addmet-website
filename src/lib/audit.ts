@@ -1,16 +1,7 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { exec, toJson } from "@/lib/db/mysql";
 
-export async function logActivity(
-  supabase: SupabaseClient,
-  actorId: string,
-  action: string,
-  entity: string,
-  entityId?: string | null,
-  details: Record<string, unknown> = {},
-) {
-  const { error } = await supabase
-    .from("activity_logs")
-    .insert({ actor_id: actorId, action, entity, entity_id: entityId ?? null, details });
-  if (error) console.error("audit log failed", error.message);
+export async function logActivity(actorId: string, action: string, entity: string, entityId?: string | null, details: Record<string, unknown> = {}) {
+  await exec("INSERT INTO activity_logs (actor_id, action, entity, entity_id, details) VALUES (?,?,?,?,?)",
+    [actorId, action, entity, entityId ?? null, toJson(details)]).catch((e) => console.error("audit log failed", e.message));
 }

@@ -82,11 +82,14 @@ function BrowserView({ items, categories, category, q }: { items: BrowserItem[];
         </form>
       </div>
 
-      <p className="mt-6 text-[14px] text-ink/60" aria-live="polite">{shown.length} {shown.length === 1 ? "product" : "products"}</p>
+      <p className="mt-6 text-[14px] text-ink/70" aria-live="polite">{shown.length} {shown.length === 1 ? "product" : "products"}</p>
       {shown.length ? (
         <ul className="mt-5 grid gap-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
           {shown.map((p, i) => (
-            <li key={p.href}><Reveal delay={(i % 3) * 0.06} className="h-full"><CatalogCard p={p} priority={i < 3} /></Reveal></li>
+            <li key={p.href}>
+              {/* The first row is on screen at once, so it doesn't wait for the reveal. */}
+              {i < 3 ? <CatalogCard as="h2" p={p} priority={i === 0} /> : <Reveal delay={(i % 3) * 0.06} className="h-full"><CatalogCard as="h2" p={p} /></Reveal>}
+            </li>
           ))}
         </ul>
       ) : (

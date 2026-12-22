@@ -37,9 +37,9 @@ export function PageHeader({ eyebrow, title, intro, children, fx = "rise" }: { e
     <header className="relative overflow-hidden bg-navy-900 pb-16 pt-36 text-white sm:pb-20 sm:pt-44">
       <LogoBadge3D className="absolute right-[6%] top-1/2 hidden w-[min(30vw,380px)] -translate-y-1/3 xl:block" />
       <div className="container-x relative">
-        <AnimatedText as="p" fx="type" text={eyebrow} className="eyebrow text-gold-400" />
-        <AnimatedText as="h1" fx={fx} text={title} delay={0.2} className="mt-5 max-w-4xl text-[clamp(2rem,5.2vw,4rem)] xl:max-w-[58%] font-semibold leading-[1.02]" />
-        <Reveal delay={0.45}>
+        <AnimatedText as="p" fx="type" immediate text={eyebrow} className="eyebrow text-gold-400" />
+        <AnimatedText as="h1" fx={fx} immediate text={title} className="mt-5 max-w-4xl text-[clamp(2rem,5.2vw,4rem)] xl:max-w-[58%] font-semibold leading-[1.02]" />
+        <Reveal immediate delay={0.1}>
           {intro && <p className="mt-6 max-w-2xl xl:max-w-[52%] text-[17px] leading-relaxed text-white/70">{intro}</p>}
           {children}
         </Reveal>

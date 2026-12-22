@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { ButtonLink } from "@/components/ui/Button";
@@ -77,22 +76,18 @@ export function Header({ treatments, products }: { treatments: { slug: string; n
                 ) : (
                   <Link href={g.href} className={`block px-3.5 py-2 text-[14px] font-medium transition-colors ${active(g.href) ? "text-gold-400" : "text-white/85 hover:text-white"}`}>{g.label}</Link>
                 )}
-                <AnimatePresence>
-                  {g.children && open === g.label && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }} transition={{ duration: 0.2 }}
-                      className="absolute left-0 top-full pt-2"
-                    >
+                {/* Always in the HTML so search engines can follow every link; hidden until opened. */}
+                {g.children && (
+                    <div className={`absolute left-0 top-full pt-2 transition-[opacity,translate,visibility] duration-200 ${open === g.label ? "visible translate-y-0 opacity-100" : "invisible translate-y-2 opacity-0"}`}>
                       <ul className="min-w-[300px] border border-white/10 bg-navy-900/97 p-2 shadow-2xl backdrop-blur-xl">
                         {g.children.map((c) => (
                           <li key={c.href + c.label}>
-                            <Link href={c.href} className="block px-3.5 py-2.5 text-[14px] text-white/80 transition-colors hover:bg-white/5 hover:text-gold-400">{c.label}</Link>
+                            <Link href={c.href} prefetch={false} className="block px-3.5 py-2.5 text-[14px] text-white/80 transition-colors hover:bg-white/5 hover:text-gold-400">{c.label}</Link>
                           </li>
                         ))}
                       </ul>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                    </div>
+                )}
               </li>
             ))}
           </ul>
@@ -110,12 +105,10 @@ export function Header({ treatments, products }: { treatments: { slug: string; n
         </div>
       </div>
 
-      <AnimatePresence>
         {mobile && (
-          <motion.nav
+          <nav
             id="mobile-menu" aria-label="Mobile"
-            initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "calc(100dvh - 68px)" }} exit={{ opacity: 0, height: 0 }}
-            className="overflow-y-auto border-t border-white/10 bg-navy-900 lg:hidden"
+            className="h-[calc(100dvh-68px)] animate-[fadeIn_0.25s_ease-out] overflow-y-auto border-t border-white/10 bg-navy-900 lg:hidden"
           >
             <ul className="container-x py-6">
               {nav.map((g) => (
@@ -134,9 +127,8 @@ export function Header({ treatments, products }: { treatments: { slug: string; n
                 <ButtonLink href="/request-quote" className="w-full">Request a Quote</ButtonLink>
               </li>
             </ul>
-          </motion.nav>
+          </nav>
         )}
-      </AnimatePresence>
     </header>
   );
 }
