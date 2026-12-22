@@ -6,7 +6,7 @@ import { onFirstInteraction } from "@/lib/firstInteraction";
 
 const LogoScene = dynamic(() => import("./LogoScene"), { ssr: false, loading: () => <StaticLogo /> });
 
-/** Vector logo: shown first, and kept without WebGL, for reduced motion or data saver. */
+/** Vector logo: shown first, and kept on phones, without WebGL, for reduced motion or data saver. */
 function StaticLogo({ animate = false }: { animate?: boolean }) {
   return (
     <div className="grid h-full w-full place-items-center md:justify-end md:pr-[8%]">
@@ -38,10 +38,11 @@ export function HeroVisual() {
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (reduce || conn?.saveData) return;
+    // Phones keep the vector logo: the 3D scene would cost seconds of processor time there.
+    if (reduce || conn?.saveData || window.innerWidth < 768) return;
     return onFirstInteraction(() => {
       if (!canUseWebGL()) return;
-      setLowPower((navigator.hardwareConcurrency || 4) <= 4 || window.innerWidth < 768);
+      setLowPower((navigator.hardwareConcurrency || 4) <= 4);
       setMode("3d");
     });
   }, []);

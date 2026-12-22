@@ -61,7 +61,23 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", has: [{ type: "host" as const, value: "addmetsurfacetechnolgy.com" }], destination: "https://www.addmetsurfacetechnolgy.com/:path*", permanent: true }];
   } }),
   // Static hosts can't send custom headers, so they are only added on a server deployment.
-  ...(pages ? {} : { async headers() { return [{ source: "/(.*)", headers: securityHeaders }]; } }),
+  ...(pages ? {} : {
+    async headers() {
+      return [
+        { source: "/(.*)", headers: securityHeaders },
+        // Points AI agents at the site summary and the Markdown version of the home page.
+        {
+          source: "/",
+          headers: [{ key: "Link", value: '</llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown"' }],
+        },
+        // Images in /public change only with a deploy: let browsers keep them for 30 days.
+        {
+          source: "/:dir(images|process|brand)/:file*",
+          headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }],
+        },
+      ];
+    },
+  }),
 };
 
 export default nextConfig;

@@ -240,7 +240,7 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
-          <ButtonLink href="/applications" variant="outline-light" className="mt-10">All applications</ButtonLink>
+          <ButtonLink href="/applications" variant="outline-light" className="mt-10 bg-navy-900">All applications</ButtonLink>
         </div>
       </section>
       </Suspense>

@@ -50,7 +50,7 @@ export function ProcessScroll() {
         const img = new window.Image();
         img.decoding = "async";
         img.src = frameSrc(i);
-        img.onload = () => { if (i === 0 || Math.round(current) === i) lastDrawn = -1; };
+        img.onload = () => { if (i === 0 || Math.abs(current - i) <= every) { lastDrawn = -1; kick(); } };
         images.current[i] = img;
       }
     };
@@ -58,8 +58,7 @@ export function ProcessScroll() {
     const io = new IntersectionObserver(([e]) => {
       near = e.isIntersecting;
       load();
-      cancelAnimationFrame(raf);
-      if (near) raf = requestAnimationFrame(tick);
+      kick();
     }, { rootMargin: "120% 0px" });
     const stopWaiting = onFirstInteraction(() => { moved = true; load(); });
 
@@ -88,13 +87,17 @@ export function ProcessScroll() {
       target = Math.min(1, p / 0.78) * (FRAMES - 1);
       setFinalOpacity(Math.min(1, Math.max(0, (p - 0.74) / 0.16)));
       setStep(Math.min(STEPS.length - 1, Math.floor(p * STEPS.length * 0.999)));
+      kick();
     };
+    // The loop sleeps once the frame has caught up with the scroll position.
     const tick = () => {
+      raf = 0;
       current += (target - current) * 0.14; // eased catch-up = smooth scrubbing
       if (Math.abs(target - current) < 0.002) current = target;
       if (Math.abs(current - lastDrawn) > 0.001) { draw(current); lastDrawn = current; }
-      raf = requestAnimationFrame(tick);
+      if (near && current !== target) raf = requestAnimationFrame(tick);
     };
+    function kick() { if (near && !raf) raf = requestAnimationFrame(tick); }
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);

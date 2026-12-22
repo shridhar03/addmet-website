@@ -27,11 +27,12 @@ const head = (contact: ContactInfo) => [
 
 const link = (title: string, path: string, note: string) => `- [${title}](${absUrl(path)}): ${note}`;
 
-export function llmsTxt(services: Treatment[], contact: ContactInfo) {
+export function llmsTxt(services: Treatment[], contact: ContactInfo, industries: { name: string }[]) {
   return [
     head(contact),
     policy,
     ["## Surface treatments", "", ...services.map((s) => link(s.name, `/surface-treatments/${s.slug}`, s.short))].join("\n"),
+    ["## Industries served", "", ...industries.map((i) => `- ${i.name}`)].join("\n"),
     ["## Company", "",
       link("About", "/about", "who ADD MET is and what its coatings do"),
       link("Industries", "/industries", "sectors the coatings are used in"),
