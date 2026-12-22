@@ -13,6 +13,7 @@
 | Mechanical Surface Treatment | `7) Mechanical Coating..pdf` |
 | "Why choose": Wear, Environment, Motion, Shape | `Why to choose AddMet_.pdf` |
 | Address, phone, email, GSTIN | treatment-sheet letterheads + `card.jpeg` |
+| Founder name, qualification and photograph (About page) | supplied by ADD MET, Dec 2026 |
 | Four component photographs | WhatsApp images (Dec 2026) |
 
 Wording was corrected for grammar only. No figures or claims were added.

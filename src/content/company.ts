@@ -53,6 +53,18 @@ export const about = {
   ],
 };
 
+/** Name, qualification and photograph supplied by ADD MET (Dec 2026). The rest restates the About Us text. */
+export const founder = {
+  name: "Balakrishna Kawade",
+  qualification: "B.Tech Chemical Technology",
+  photo: { src: withBase("/images/founder-balakrishna-kawade.webp"), alt: "Balakrishna Kawade, founder of ADD MET Surface Technology" },
+  paragraphs: [
+    "Balakrishna Kawade is the founder of ADD MET Surface Technology and holds a B.Tech in Chemical Technology.",
+    "Chemical nickel plating builds a coating through a chemical reaction, so chemistry is at the centre of the work we do.",
+    "From MIDC Shiroli, Kolhapur, the company treats small to large metal components, adding properties such as corrosion resistance, wear resistance and high hardness. The aim is dependable coating quality, short delivery times and flexible service for every customer.",
+  ],
+};
+
 /** From "Why to choose Electroless Nickel and advance Coating?" */
 export const selectionFactors = [
   {
