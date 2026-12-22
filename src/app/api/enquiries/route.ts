@@ -4,6 +4,7 @@ import { enquirySchema, ATTACHMENT_MAX_BYTES, ATTACHMENT_TYPES, sniffFileType } 
 import { exec, isDbConfigured, toJson } from "@/lib/db/mysql";
 import { clientIp, hashIp, isRateLimited } from "@/lib/rate-limit";
 import { readFormData } from "@/lib/form-body";
+import { isAiAgent } from "@/lib/aiAgents";
 import { removeStored, saveUpload } from "@/lib/storage";
 
 export const runtime = "nodejs";
@@ -11,6 +12,10 @@ export const runtime = "nodejs";
 const newReference = () => "ENQ-" + randomBytes(4).toString("hex").toUpperCase();
 
 export async function POST(req: Request) {
+  // AI agents may read the site but not act on it. An agent driving an ordinary browser can't be told apart.
+  if (isAiAgent(req.headers.get("user-agent"))) {
+    return NextResponse.json({ error: "Automated agents can't send enquiries. Please ask the person to use the contact page." }, { status: 403 });
+  }
   if (!isDbConfigured) {
     return NextResponse.json({ error: "Enquiries are temporarily unavailable. Please call or email us." }, { status: 503 });
   }

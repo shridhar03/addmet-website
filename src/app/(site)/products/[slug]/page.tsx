@@ -12,7 +12,7 @@ import { catalog as builtInCatalog } from "@/content/catalog";
 import { getCatalog, getCatalogItem } from "@/lib/data/catalog";
 import { company } from "@/content/company";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { absUrl, siteUrl } from "@/lib/env";
+import { absUrl } from "@/lib/env";
 import { treatmentSeo } from "@/content/seo";
 
 export const revalidate = 300;
@@ -61,8 +61,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const related = catalog.filter((x) => x.slug !== p.slug).slice(0, 3);
   const wa = `https://wa.me/${company.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello ADD MET, I would like details about ${p.name}.`)}`;
   const ld = {
-    "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.short || undefined,
-    image: p.images.map((i) => (i.src.startsWith("http") ? i.src : `${new URL(siteUrl).origin}${i.src}`)), brand: { "@type": "Brand", name: "ADD MET" }, url: absUrl(`/products/${p.slug}`),
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    // No Product markup: Google requires a price or reviews for it, and these are quoted services.
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: absUrl("/") },
+      { "@type": "ListItem", position: 2, name: "Products", item: absUrl("/products") },
+      { "@type": "ListItem", position: 3, name: p.name, item: absUrl(`/products/${p.slug}`) },
+    ],
   };
 
   return (
@@ -71,26 +76,26 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <div className="bg-navy-900 pt-[84px]" />
       <section className="py-10 sm:py-14">
         <div className="container-x">
-          <nav aria-label="Breadcrumb" className="text-[13px] text-ink/55">
+          <nav aria-label="Breadcrumb" className="text-[13px] text-ink/70">
             <Link href="/products" className="hover:text-steel-600">Products</Link> / <span aria-current="page" className="text-ink">{p.name}</span>
           </nav>
 
           <div className="mt-6 grid gap-10 lg:mt-8 lg:grid-cols-2 lg:gap-14">
-            <Reveal>
+            <Reveal immediate>
               {p.beforeAfter ? (
                 <div className="grid gap-6">
                   <BeforeAfter pair={p.beforeAfter} />
-                  {p.images.length > 1 && <ProductGallery images={p.images} name={p.name} />}
+                  {p.images.length > 1 && <ProductGallery images={p.images} name={p.name} priority={false} />}
                 </div>
               ) : <ProductGallery images={p.images} name={p.name} />}
             </Reveal>
             <div>
               {p.category && <p className="inline-flex rounded-full bg-mist px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-steel-600">{p.category}</p>}
-              <AnimatedText as="h1" fx="rise" text={p.name} className="mt-4 text-[clamp(1.8rem,3.6vw,2.75rem)] font-semibold leading-[1.08] text-navy-900" />
-              {p.short && <Reveal delay={0.2}><p className="mt-5 text-lg leading-relaxed text-ink/75">{p.short}</p></Reveal>}
+              <AnimatedText as="h1" fx="rise" immediate text={p.name} className="mt-4 text-[clamp(1.8rem,3.6vw,2.75rem)] font-semibold leading-[1.08] text-navy-900" />
+              {p.short && <Reveal immediate><p className="mt-5 text-lg leading-relaxed text-ink/75">{p.short}</p></Reveal>}
 
               {p.properties.length > 0 && (
-                <Reveal delay={0.25}>
+                <Reveal immediate>
                   <ul className="mt-6 flex flex-wrap gap-2">
                     {p.properties.map((x) => <li key={x} className="rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-navy-800">{x}</li>)}
                   </ul>
@@ -98,18 +103,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               )}
 
               {p.specs.length > 0 && (
-                <Reveal delay={0.3}>
+                <Reveal immediate>
                   <dl className="mt-7 divide-y divide-line border-y border-line">
                     {p.specs.map((s) => (
                       <div key={s.label} className="grid gap-1 py-3 text-[15px] sm:grid-cols-[1fr_1.6fr] sm:gap-4">
-                        <dt className="text-ink/60">{s.label}</dt><dd className="font-medium text-navy-900">{s.value}</dd>
+                        <dt className="text-ink/70">{s.label}</dt><dd className="font-medium text-navy-900">{s.value}</dd>
                       </div>
                     ))}
                   </dl>
                 </Reveal>
               )}
 
-              <Reveal delay={0.35}>
+              <Reveal immediate>
                 <div className="mt-7 rounded-[6px] bg-mist p-5">
                   <p className="text-[14px] text-ink/70">Pricing depends on part size, material, quantity and coating thickness. Send an enquiry and we&apos;ll quote for your components.</p>
                   <div className="mt-4 flex flex-wrap gap-3">
