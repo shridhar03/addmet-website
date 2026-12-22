@@ -1,7 +1,7 @@
 # Deployment — Hostinger
 
 The full site runs as a **Node.js website on Hostinger Premium** with a **Hostinger MySQL database**,
-on **www.addmetsurfacetechnolgy.com** (the registered spelling, without the second "o").
+on **www.addmetsurfacetechnology.com** (the misspelled addmetsurfacetechnolgy.com, used until 22 December 2026, forwards to it).
 Uploaded photos and enquiry attachments are stored on the Hostinger disk.
 A static copy without the admin also builds for GitHub Pages (`npm run build:pages`).
 
@@ -21,14 +21,14 @@ Without `DB_*` the public pages still work from the verified content in `src/con
 
 | Name | What |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | `https://www.addmetsurfacetechnolgy.com` (baked in at build time) |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.addmetsurfacetechnology.com` (baked in at build time) |
 | `DB_HOST` / `DB_PORT` | `127.0.0.1` / `3306` on Hostinger |
 | `DB_NAME` / `DB_USER` / `DB_PASSWORD` | from hPanel → Databases |
 | `APP_SECRET` | random, ≥ 32 characters. Encrypts the 2FA secrets. Changing it means re-doing 2FA setup. |
 | `UPLOAD_DIR` | optional, default `~/addmet-uploads` (outside the app folder so redeploys keep the files) |
 
-Set them in hPanel → Websites → addmetsurfacetechnolgy.com → Node.js → Environment variables, and put the
-same `DB_*` / `APP_SECRET` values in `~/domains/addmetsurfacetechnolgy.com/nodejs/.env.production` (or wherever the
+Set them in hPanel → Websites → addmetsurfacetechnology.com → Node.js → Environment variables, and put the
+same `DB_*` / `APP_SECRET` values in `~/domains/addmetsurfacetechnology.com/nodejs/.env.production` (or wherever the
 app folder is) so the command-line tools below can reach the database over SSH. That file is git-ignored.
 
 ## 3. Database
@@ -61,7 +61,7 @@ Security model:
 
 ## 5. Deploying on Hostinger
 
-hPanel → Websites → addmetsurfacetechnolgy.com → Node.js: connect the GitHub repo `shridhar03/addmet-website`,
+hPanel → Websites → addmetsurfacetechnology.com → Node.js: connect the GitHub repo `shridhar03/addmet-website`,
 branch `main`, framework Next.js, build `npm run build`, start `npm start`, Node 20+.
 Every push to `main` rebuilds the site. After the first deploy, run `npm run db:setup` and create the admin (section 4).
 
@@ -73,4 +73,4 @@ Every push to `main` rebuilds the site. After the first deploy, run `npm run db:
 - [ ] Remove a photo, save → it disappears from the site.
 - [ ] Submit the contact form → the admin shows the new-enquiry card and chime within 15 seconds; Reply on WhatsApp works.
 - [ ] CSV export opens in Excel.
-- [ ] Submit `https://www.addmetsurfacetechnolgy.com/sitemap.xml` in Google Search Console.
+- [ ] Submit `https://www.addmetsurfacetechnology.com/sitemap.xml` in Google Search Console.

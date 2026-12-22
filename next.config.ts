@@ -59,10 +59,14 @@ const nextConfig: NextConfig = {
     return config;
   },
   experimental: { optimizePackageImports: ["lucide-react", "@react-three/drei"] },
-  // One address per page: the bare domain moves permanently to the www address search engines index.
+  // One address per page: the bare domain, and the misspelled domain the site first used, move
+  // permanently to the www address search engines index.
   // The MCP endpoint and /.well-known files answer on both, because some agents don't follow redirects.
   ...(pages ? {} : { async redirects() {
-    return [{ source: "/:path((?!\\.well-known/|mcp$|mcp/).*)", has: [{ type: "host" as const, value: "addmetsurfacetechnolgy.com" }], destination: "https://www.addmetsurfacetechnolgy.com/:path", permanent: true }];
+    return ["addmetsurfacetechnology.com", "addmetsurfacetechnolgy.com", "www.addmetsurfacetechnolgy.com"].map((host) => ({
+      source: "/:path((?!\\.well-known/|mcp$|mcp/).*)", has: [{ type: "host" as const, value: host }],
+      destination: "https://www.addmetsurfacetechnology.com/:path", permanent: true,
+    }));
   } }),
   // Static hosts can't send custom headers, so they are only added on a server deployment.
   ...(pages ? {} : {
