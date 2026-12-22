@@ -58,3 +58,16 @@ export function localBusinessLd(contact: Contact, services: ServiceRef[]) {
     taxID: contact.gstin ?? undefined,
   };
 }
+
+/** schema.org WebSite node for the site itself, published by the business above. */
+export function websiteLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${absUrl("/")}#website`,
+    name: company.name,
+    url: absUrl("/"),
+    inLanguage: "en-IN",
+    publisher: { "@id": businessId },
+  };
+}
