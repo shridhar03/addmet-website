@@ -80,7 +80,9 @@ export function Footer({ products, contact }: { products: { slug: string; name: 
             <p>© {new Date().getFullYear()} ADD MET Surface Technology · Kolhapur, Maharashtra{contact.gstin ? ` · GSTIN ${contact.gstin}` : ""}</p>
             <p>
               Designed &amp; developed by{" "}
-              <span className="font-semibold text-white/80">Vertex Technologies</span>
+              <a href="https://vertextechnologiesatara.com/" target="_blank" rel="noopener" className="font-semibold text-white/80 underline-offset-4 hover:text-white hover:underline">
+                Vertex Technologies
+              </a>
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
